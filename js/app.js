@@ -119,7 +119,10 @@ document.addEventListener("focusin", () => document.querySelectorAll(".iframe-fo
     // Старий браузер без <dialog>: показуємо прайс просто в картці
     document.addEventListener("click", (event) => {
       const button = event.target.closest("[data-price-open]");
-      if (button) button.nextElementSibling.hidden = !button.nextElementSibling.hidden;
+      if (!button) return;
+      const next = button.nextElementSibling;
+      if (next) next.remove();
+      else button.after(window.JuliData.priceContent(button.dataset.priceOpen));
     });
     return;
   }
@@ -142,9 +145,9 @@ document.addEventListener("focusin", () => document.querySelectorAll(".iframe-fo
     const button = event.target.closest("[data-price-open]");
     if (!button) return;
     const card = button.closest(".service-card");
-    const content = button.nextElementSibling.cloneNode(true);
-    content.hidden = false;
-    title.textContent = card.querySelector("h3").textContent.trim();
+    const content = window.JuliData.priceContent(button.dataset.priceOpen);
+    if (!content) return;
+    title.textContent = card.querySelector("h2, h3").textContent.trim();
     eyebrow.textContent = card.querySelector(".service-content > p").textContent.trim();
     body.replaceChildren(content);
     body.scrollTop = 0;

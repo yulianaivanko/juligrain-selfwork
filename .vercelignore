@@ -2,3 +2,8 @@
 lighthouserc.json
 .lighthouseci
 README.md
+tests
+.htmlvalidate.json
+package.json
+netlify.toml
+_headers

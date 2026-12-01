@@ -1,0 +1,11 @@
+{
+  "name": "juligrain-selfwork",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JuliGrain — багатосторінковий MVP студії краси (самостійна робота з курсу «Технології веброзробки та дизайну»)",
+  "scripts": {
+    "test": "node tests/site.test.cjs && node tests/validation.test.cjs",
+    "lint:html": "npx --yes html-validate@9 index.html services.html booking.html about.html contacts.html privacy.html 404.html",
+    "start": "npx --yes http-server@14 . -p 8080 -c-1"
+  }
+}

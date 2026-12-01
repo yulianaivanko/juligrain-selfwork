@@ -1,6 +1,6 @@
-# CI/CD конвеєр JuliGrain: Push → Test (CI) → Deploy (CD) на Vercel.
-# CI: перевірка синтаксису JS і автоматичний Lighthouse-аудит (Lighthouse CI) з порогами якості.
-# CD: якщо тести пройдені і це push у main — продакшн-деплой через Vercel CLI.
+# CI/CD конвеєр JuliGrain: push у main → Test (CI) → Deploy (CD) на Vercel.
+# CI: синтаксис JS, автотести (data.json, SEO/OG, посилання, RegEx форми), валідація HTML, Lighthouse CI для 5 сторінок.
+# CD: лише якщо всі перевірки пройдені — продакшн-деплой через Vercel CLI (ручне завантаження файлів не потрібне).
 name: CI/CD Production Deploy
 
 on:
@@ -10,14 +10,14 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Не запускати два деплої одночасно: новий push скасовує старий незавершений
+# Два деплої не йдуть одночасно: новий push скасовує старий незавершений
 concurrency:
   group: production-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
-    name: CI — перевірка коду та Lighthouse
+    name: CI — тести, валідація HTML і Lighthouse
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -34,14 +34,13 @@ jobs:
             node --check "$f" && echo "OK  $f"
           done
 
-      - name: Check required SEO files
-        run: |
-          test -f robots.txt && test -f sitemap.xml
-          grep -q '<meta name="description"' index.html
-          grep -q '<link rel="canonical"' index.html
-          echo "SEO files and meta tags are present"
+      - name: Unit tests (data.json, SEO/Open Graph, links, form RegEx)
+        run: npm test
 
-      - name: Lighthouse CI audit
+      - name: Validate HTML (html-validate)
+        run: npm run lint:html
+
+      - name: Lighthouse CI audit (5 pages)
         run: npx --yes @lhci/cli@0.15.x autorun
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
@@ -49,15 +48,16 @@ jobs:
   deploy:
     name: CD — деплой на Vercel (production)
     needs: test
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # деплой лише з main і лише коли в репозиторії задано змінні проєкту Vercel
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.VERCEL_PROJECT_ID != ''
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: https://juligrain-lab9.vercel.app
+      url: https://juligrain-studio.vercel.app
     env:
-      # ID команди та проєкту Vercel не є секретами; секретом є лише токен
-      VERCEL_ORG_ID: team_KKQbJZ2eU2UP8TJpYrJD2XQr
-      VERCEL_PROJECT_ID: prj_KZANCDN2AXd6999L2qBOcZ55utyl
+      # ID команди й проєкту Vercel не є секретами; секрет лише токен (Settings → Secrets → VERCEL_TOKEN)
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v5

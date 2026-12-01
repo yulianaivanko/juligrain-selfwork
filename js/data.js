@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Mock-дані JuliGrain: асинхронне завантаження data.json (fetch + async/await) і рендеринг
  * напрямів, прайсу, відгуків та FAQ. Розмітка створюється через DOM API (createElement + textContent),
  * тому текст із JSON ніколи не інтерпретується як HTML.
@@ -9,6 +9,7 @@
   const DATA_URL = "data.json?v=20261201a";
   const TIMEOUT_MS = 8000;
   let request = null; // один спільний запит на сторінку (віджет і каталог отримують ті самі дані)
+  let loaded = null; // уже завантажені дані: прайс для модального вікна будується з них на вимогу
 
   const money = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 0 });
   const formatUAH = (n) => `${money.format(n)} грн`;
@@ -33,7 +34,8 @@
       try {
         const response = await fetch(DATA_URL, { signal: controller.signal });
         if (!response.ok) throw new Error(`Сервер відповів ${response.status}`);
-        return validate(await response.json());
+        loaded = validate(await response.json());
+        return loaded;
       } catch (error) {
         request = null;
         throw error.name === "AbortError" ? new Error("Сервер не відповів за 8 секунд") : error;
@@ -72,9 +74,10 @@
 
   const durationText = (minutes) => (minutes ? `${minutes} хв` : "за консультацією");
 
-  /** Прайс напряму в прихованому блоці: app.js показує його в модальному вікні <dialog>. */
+  /** Прайс напряму. Будується лише при відкритті вікна (app.js), а не для всіх карток одразу:
+      так у DOM сторінки немає 180 прихованих рядків прайсу (менший DOM — швидший рендер). */
   function priceContent(service, updated) {
-    const box = h("div", { class: "service-price-content", hidden: true });
+    const box = h("div", { class: "service-price-content" });
     service.groups.forEach((group) => {
       box.append(
         h("h4", { class: "price-group-title" }, group.name),
@@ -115,16 +118,16 @@
           h("div", { class: "overflow-hidden bg-linen dark:bg-night-2" }, picture(service, "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw")),
           h("div", { class: "service-content" },
             h("p", { class: "mb-3 text-xs font-semibold uppercase tracking-[0.15em] text-muted dark:text-stone-300" }, service.eyebrow),
-            h("h3", { class: "mb-3 break-words font-display text-2xl font-semibold leading-tight" }, service.title),
+            // на сторінці послуг h1 → h2 картки (без пропуску рівня заголовка)
+            h("h2", { class: "mb-3 break-words font-display text-2xl font-semibold leading-tight" }, service.title),
             h("p", { class: "mb-5 text-sm text-muted dark:text-stone-300" }, service.description),
             h("div", { class: "mt-auto border-t border-[#ddd7d0] pt-1 dark:border-stone-700" },
               h("button", {
                 type: "button",
                 class: "price-open flex min-h-11 w-full items-center justify-between gap-4 py-2.5 text-left text-sm font-semibold transition-colors hover:text-[#8C7A6B] dark:hover:text-gold",
                 "aria-haspopup": "dialog",
-                "data-price-open": true,
-              }, `Ціни та тривалість · ${count(service)}`, h("span", { "aria-hidden": "true", class: "text-lg" }, "→")),
-              priceContent(service, data.updated))))));
+                "data-price-open": service.id,
+              }, `Ціни та тривалість · ${count(service)}`, h("span", { "aria-hidden": "true", class: "text-lg" }, "→")))))));
       const date = document.querySelector('[data-render="price-date"]');
       if (date) date.textContent = `Прайс оновлено ${new Date(data.updated).toLocaleDateString("uk-UA")}. Ціни демонстраційні, остаточну вартість підтверджує майстер.`;
     },
@@ -160,6 +163,9 @@
     const box = document.querySelector(`[data-status="${name}"]`);
     if (!box) return;
     box.hidden = state === "ready";
+    // Під час завантаження видно каркасні картки, а текст стану чує лише екранний диктор —
+    // так рамка повідомлення не з'являється й не зникає, і макет не «стрибає» (CLS).
+    box.classList.toggle("sr-only", state === "loading");
     box.replaceChildren(message);
     if (state === "error") {
       box.append(" ", h("button", {
@@ -198,7 +204,15 @@
     });
   }
 
-  window.JuliData = { load: loadData, formatUAH };
+  window.JuliData = {
+    load: loadData,
+    formatUAH,
+    /** Прайс напряму для модального вікна (дані вже завантажені на момент кліку по картці). */
+    priceContent(id) {
+      const service = loaded && loaded.services.find((s) => s.id === id);
+      return service ? priceContent(service, loaded.updated) : null;
+    },
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();

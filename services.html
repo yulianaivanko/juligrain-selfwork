@@ -49,6 +49,7 @@
           <a href="about.html">Про студію</a>
           <a href="about.html#gallery">Галерея</a>
           <a href="contacts.html">Контакти</a>
+          <a class="font-semibold md:hidden" href="booking.html">Онлайн-запис →</a>
         </nav>
         <div class="flex items-center gap-2 md:order-none">
           <button type="button" class="theme-toggle inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-stone-400 text-sage transition hover:bg-linen dark:border-stone-600 dark:text-stone-100 dark:hover:bg-night-2" aria-pressed="false" aria-label="Темна тема" title="Перемкнути світлу / темну тему" data-theme-toggle>
@@ -97,7 +98,10 @@
               </div>
             </div>
             <p class="rounded-2xl border border-dashed border-stone-300 p-6 text-center text-muted dark:border-stone-700 dark:text-stone-300" role="status" data-status="services">Завантажуємо прайс…</p>
-            <div class="service-grid grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" data-render="services" aria-live="polite"></div>
+            <div class="service-grid grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" data-render="services" aria-live="polite">
+              <!-- каркас карток до завантаження data.json: місце зарезервоване, макет не зсувається -->
+              <div class="service-card animate-pulse motion-reduce:animate-none" aria-hidden="true"><div class="aspect-[3/2] w-full bg-linen dark:bg-night-2"></div><div class="service-content min-h-[15.5rem] gap-3"><div class="h-3 w-24 rounded bg-linen dark:bg-night-3"></div><div class="h-7 w-3/4 rounded bg-linen dark:bg-night-3"></div><div class="h-16 w-full rounded bg-linen dark:bg-night-3"></div></div></div><div class="service-card animate-pulse motion-reduce:animate-none" aria-hidden="true"><div class="aspect-[3/2] w-full bg-linen dark:bg-night-2"></div><div class="service-content min-h-[15.5rem] gap-3"><div class="h-3 w-24 rounded bg-linen dark:bg-night-3"></div><div class="h-7 w-3/4 rounded bg-linen dark:bg-night-3"></div><div class="h-16 w-full rounded bg-linen dark:bg-night-3"></div></div></div><div class="service-card animate-pulse motion-reduce:animate-none" aria-hidden="true"><div class="aspect-[3/2] w-full bg-linen dark:bg-night-2"></div><div class="service-content min-h-[15.5rem] gap-3"><div class="h-3 w-24 rounded bg-linen dark:bg-night-3"></div><div class="h-7 w-3/4 rounded bg-linen dark:bg-night-3"></div><div class="h-16 w-full rounded bg-linen dark:bg-night-3"></div></div></div><div class="service-card animate-pulse motion-reduce:animate-none" aria-hidden="true"><div class="aspect-[3/2] w-full bg-linen dark:bg-night-2"></div><div class="service-content min-h-[15.5rem] gap-3"><div class="h-3 w-24 rounded bg-linen dark:bg-night-3"></div><div class="h-7 w-3/4 rounded bg-linen dark:bg-night-3"></div><div class="h-16 w-full rounded bg-linen dark:bg-night-3"></div></div></div><div class="service-card animate-pulse motion-reduce:animate-none" aria-hidden="true"><div class="aspect-[3/2] w-full bg-linen dark:bg-night-2"></div><div class="service-content min-h-[15.5rem] gap-3"><div class="h-3 w-24 rounded bg-linen dark:bg-night-3"></div><div class="h-7 w-3/4 rounded bg-linen dark:bg-night-3"></div><div class="h-16 w-full rounded bg-linen dark:bg-night-3"></div></div></div><div class="service-card animate-pulse motion-reduce:animate-none" aria-hidden="true"><div class="aspect-[3/2] w-full bg-linen dark:bg-night-2"></div><div class="service-content min-h-[15.5rem] gap-3"><div class="h-3 w-24 rounded bg-linen dark:bg-night-3"></div><div class="h-7 w-3/4 rounded bg-linen dark:bg-night-3"></div><div class="h-16 w-full rounded bg-linen dark:bg-night-3"></div></div></div>
+            </div>
             <p class="mt-6 text-center text-sm text-muted dark:text-stone-300" data-render="price-date"></p>
           </div>
         </section>        <!-- Статичний компонент магазину: каталог і замовлення за офіційним посиланням. -->
@@ -136,7 +140,7 @@
               Готові відчути свою природну красу?
             </h2>
             <p>Зробіть перший крок до краси та гармонії.</p>
-            <a class="button mt-8 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-gold bg-gold px-6 py-3 text-center font-semibold text-sage transition duration-200 hover:bg-cream hover:shadow-lg hover:shadow-md focus-visible:outline-cream focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transform-none motion-reduce:transition-none sm:w-auto dark:text-stone-100 dark:hover:bg-night" href="booking.html" title="Перейти до онлайн-запису JuliGrain">Перейти до запису</a>
+            <a class="button mt-8 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-gold bg-gold px-6 py-3 text-center font-semibold text-sage transition duration-200 hover:bg-cream hover:shadow-lg hover:shadow-md focus-visible:outline-cream focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transform-none motion-reduce:transition-none sm:w-auto" href="booking.html" title="Перейти до онлайн-запису JuliGrain">Перейти до запису</a>
           </div>
         </section>
       </main>
