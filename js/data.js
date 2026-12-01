@@ -186,6 +186,7 @@
       document.dispatchEvent(new CustomEvent("juli:rendered", { detail: { name } }));
     } catch (error) {
       console.warn("JuliGrain data.json:", error);
+      root.replaceChildren(); // прибираємо каркасні картки — лишається зрозуміле повідомлення
       setStatus(name, "error", `Не вдалося завантажити дані (${error.message}). Перевірте з'єднання або зателефонуйте +380 77 888 35 35.`);
     } finally {
       root.removeAttribute("aria-busy");
