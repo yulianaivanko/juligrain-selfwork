@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+.vscode/
+.netlify/
+node_modules/
+.env
+.env.*
+*.log
+qa-*
+source-lab6/
+.lighthouseci/

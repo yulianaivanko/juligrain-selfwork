@@ -1,0 +1,167 @@
+/* Доповнення до Tailwind для форми зворотного зв'язку.
+   Основні стилі форми написані Tailwind-класами в index.html та validation.js. */
+
+/* Плавна поява модального вікна */
+.modal-overlay.flex {
+  animation: modal-fade 0.2s ease-out;
+}
+.modal-overlay.flex .modal-card {
+  animation: modal-rise 0.25s ease-out;
+}
+@keyframes modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modal-rise {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Для користувачів, які вимкнули анімації в системі */
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay.flex,
+  .modal-overlay.flex .modal-card {
+    animation: none;
+  }
+}
+
+/* Колір позначки чекбокса під палітру JuliGrain */
+#feedbackForm input[type="checkbox"] {
+  accent-color: #2c3531;
+}
+
+/* Стан Success: галочка всередині текстового поля */
+#feedbackForm .form-field.border-green-700 {
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315803d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem top 0.9rem;
+  background-size: 1.25rem;
+}
+
+/* ===== Плагіни Swiper, Fancybox, Typed.js ===== */
+
+/* Кольори Swiper під палітру JuliGrain */
+.reviews-swiper {
+  --swiper-theme-color: #2c3531;
+  --swiper-pagination-bullet-inactive-color: #c5b39a;
+  --swiper-pagination-bullet-inactive-opacity: 0.6;
+  --swiper-pagination-bullet-size: 10px;
+  padding: 4px 2px;
+}
+
+/* Захист від FOUC: до ініціалізації слайди вже стоять у ряд, а не стовпчиком */
+.reviews-swiper:not(.swiper-initialized) .swiper-wrapper { display: flex; gap: 24px; overflow: hidden; }
+.reviews-swiper:not(.swiper-initialized) .swiper-slide { flex: 0 0 100%; }
+@media (min-width: 768px)  { .reviews-swiper:not(.swiper-initialized) .swiper-slide { flex-basis: calc(50% - 12px); } }
+@media (min-width: 1024px) { .reviews-swiper:not(.swiper-initialized) .swiper-slide { flex-basis: calc(33.333% - 16px); } }
+
+/* Курсор Typed.js у фірмовому золотому кольорі */
+.typed-line .typed-cursor { color: #c5b39a; font-weight: 400; }
+
+/* Fancybox: фон і акцент у тонах сайту */
+/* CSS Fancybox тепер підключається пізніше, тому підвищуємо специфічність */
+html body .fancybox__container { --fancybox-bg: rgba(32, 43, 38, 0.94); --fancybox-accent-color: #c5b39a; }
+
+/* ===== Accessibility: області дотику крапок слайдера 48×48 px (Lighthouse target-size) ===== */
+.reviews-pagination { display: flex; justify-content: center; gap: 0; }
+.reviews-swiper .reviews-pagination .swiper-pagination-bullet {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  margin: 0 !important;
+  border-radius: 9999px;
+  background: transparent;
+  opacity: 1;
+}
+.reviews-swiper .reviews-pagination .swiper-pagination-bullet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #8c7a6b;
+  transition: transform 0.2s, background-color 0.2s;
+}
+.reviews-swiper .reviews-pagination .swiper-pagination-bullet-active::after { background: #2c3531; transform: scale(1.25); }
+.reviews-swiper .reviews-pagination .swiper-pagination-bullet:focus-visible { outline: 3px solid #8c7a6b; outline-offset: -6px; }
+@media (prefers-reduced-motion: reduce) { .reviews-swiper .reviews-pagination .swiper-pagination-bullet::after { transition: none; } }
+
+/* ===== Контраст фокусу та іконок (WCAG 1.4.11: не менше 3:1) =====
+   Золотий #C5B39A на світлому тлі дає лише 1.94:1. Беремо коричневий #8C7A6B з тієї ж палітри:
+   3.91:1 на cream, 3.59:1 на linen і 3.08:1 на sage — один колір працює і на світлих, і на темних секціях. */
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline-color: #8c7a6b !important; }
+/* фокус усередині вбудованого відео/карти: сам iframe збігається лише з :focus-within */
+iframe:focus-within, iframe.iframe-focused { outline: 3px solid #8c7a6b; outline-offset: 4px; }
+/* у темному футері золотий контур має 7.17:1 — залишаємо фірмовий */
+footer a:focus-visible { outline-color: #c5b39a !important; }
+/* зірки рейтингу на світлих картках відгуків */
+.testimonial-card .stars { color: #8c7a6b; }
+
+/* Performance: друк Typed.js не перераховує макет усієї сторінки —
+   змінний текст ізольовано у власному блоці (contain: layout paint) */
+#typed-text { display: inline-block; contain: layout paint; vertical-align: top; }
+/* layout containment прибирає базову лінію, тому вирівнюємо за верхом рядка */
+
+/* ===== Баг на iPhone (Safari): поле «Дата візиту» виходило за межі картки запису.
+   Причини: 1) Safari малює input[type=date] власним елементом з мінімальною шириною;
+   2) на телефоні сітка .booking-fields має колонку auto, яка розтягується під цю ширину. ===== */
+@media (max-width: 639px) {
+  .booking-fields { grid-template-columns: minmax(0, 1fr); }
+}
+.booking-fields label { min-width: 0; }
+.booking-fields input[type="date"] {
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
+  max-width: 100%;
+  text-align: left;
+}
+.booking-fields input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+
+/* Пункт меню «Послуги» (<summary>) — це кнопка-перемикач, а не текст:
+   при кліку не виділяємо текст і не показуємо текстову каретку посеред слова. */
+summary { -webkit-user-select: none; user-select: none; caret-color: transparent; }
+
+/* ===== Картки послуг: плавна поява під час прокрутки =====
+   Використовуємо властивість translate, щоб не конфліктувати з hover-ефектом (transform). */
+.service-card.reveal {
+  opacity: 0;
+  translate: 0 28px;
+  transition: opacity .6s ease-out, translate .6s cubic-bezier(.2, .7, .2, 1), transform .3s ease-out, box-shadow .3s ease-out;
+}
+.service-card.reveal.is-visible { opacity: 1; translate: 0 0; }
+.service-card img { transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .service-card:hover img { transform: scale(1.06); }
+}
+
+/* ===== Модальне вікно прайсу ===== */
+.price-dialog { border: 0; }
+.price-dialog[open] { animation: price-in .28s cubic-bezier(.2, .7, .2, 1); }
+.price-dialog[open]::backdrop { background: rgb(32 43 38 / .6); backdrop-filter: blur(3px); animation: price-fade .28s ease-out; }
+.price-dialog.is-closing { animation: price-out .18s ease-in forwards; }
+.price-dialog.is-closing::backdrop { animation: price-fade .18s ease-in reverse forwards; }
+.price-dialog-body .price-group-title:first-child { margin-top: 1.25rem; }
+@keyframes price-in { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes price-out { to { opacity: 0; transform: translateY(16px) scale(.98); } }
+@keyframes price-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 639px) {
+  /* На телефоні — нижня «шторка» на всю ширину */
+  .price-dialog { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 1.25rem 1.25rem 0 0; max-height: 88vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .price-dialog[open], .price-dialog[open]::backdrop, .price-dialog.is-closing { animation: none; }
+}
+
+/* ===== Відгуки однакової висоти: слайд тягнеться на висоту найвищого ===== */
+.reviews-swiper .swiper-wrapper { align-items: stretch; }
+.reviews-swiper .swiper-slide { height: auto !important; }
+
+/* Текстова каретка (миготлива риска) потрібна лише в полях введення,
+   а не після кліку по заголовках і тексту сторінки. */
+body { caret-color: transparent; }
+input, textarea, select, [contenteditable="true"] { caret-color: auto; }
