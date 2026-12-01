@@ -165,3 +165,19 @@ summary { -webkit-user-select: none; user-select: none; caret-color: transparent
    а не після кліку по заголовках і тексту сторінки. */
 body { caret-color: transparent; }
 input, textarea, select, [contenteditable="true"] { caret-color: auto; }
+
+/* ===== Темна тема (клас .dark на <html>): доповнення до dark:-утиліт у розмітці =====
+   Тут лише те, що не можна задати утилітою: псевдоелементи плагінів, ::backdrop і нативні контроли. */
+html.dark { color-scheme: dark; } /* календар у полі дати, смуги прокрутки, select — у темних тонах */
+.dark .testimonial-card .stars { color: #c5b39a; }
+.dark .reviews-swiper { --swiper-theme-color: #c5b39a; }
+.dark .reviews-swiper .reviews-pagination .swiper-pagination-bullet::after { background: #8c7a6b; }
+.dark .reviews-swiper .reviews-pagination .swiper-pagination-bullet-active::after { background: #c5b39a; }
+.dark .price-dialog[open]::backdrop { background: rgb(0 0 0 / .65); }
+.dark #feedbackForm input[type="checkbox"] { accent-color: #c5b39a; }
+/* на темному тлі золотий контур фокусу контрастніший (7:1), ніж коричневий */
+.dark a:focus-visible, .dark button:focus-visible, .dark summary:focus-visible, .dark input:focus-visible,
+.dark select:focus-visible, .dark textarea:focus-visible, .dark [tabindex]:focus-visible { outline-color: #c5b39a !important; }
+.dark iframe:focus-within, .dark iframe.iframe-focused { outline-color: #c5b39a; }
+/* стани завантаження data.json: [hidden] має перемагати flex/grid-утиліти */
+[data-status][hidden] { display: none !important; }

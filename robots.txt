@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /privacy.html
 
-Sitemap: https://juligrain-lab9.vercel.app/sitemap.xml
+Sitemap: https://juligrain-studio.vercel.app/sitemap.xml

@@ -1,4 +1,4 @@
-/* Ініціалізація JS-плагінів (Vanilla JS, без jQuery), підключених через CDN jsDelivr:
+/* Ініціалізація JS-плагінів (головна: Swiper + Typed.js; «Про студію»: Fancybox) (Vanilla JS, без jQuery), підключених через CDN jsDelivr:
    Swiper.js 11 — слайдер відгуків, Fancybox 5 — галерея робіт, Typed.js 2 — друк тексту в hero.
    Оптимізація: Swiper і Fancybox (JS + CSS) більше не завантажуються разом
    зі сторінкою. Вони підтягуються лише тоді, коли користувач наближається до своєї секції
@@ -46,8 +46,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* 1. Swiper.js: відгуки гостей */
+  // Слайди створює data.js після fetch(data.json) — ініціалізуємо Swiper лише коли вони з'явилися
   const reviews = document.querySelector(".reviews-swiper");
-  whenNear(reviews, () => loadLibrary("swiper").then(() => {
+  const initReviews = () => whenNear(reviews, () => loadLibrary("swiper").then(() => {
     new Swiper(reviews, {
       loop: true,                      // нескінченна прокрутка
       speed: 600,                      // тривалість анімації переходу, мс
@@ -75,6 +76,8 @@ document.addEventListener("DOMContentLoaded", () => {
       },
     });
   }).catch(console.warn));             // без Swiper відгуки лишаються видимими рядком
+  if (reviews && reviews.querySelector(".swiper-slide")) initReviews();
+  else document.addEventListener("juli:reviews-ready", initReviews, { once: true });
 
   /* 2. Fancybox v5: галерея робіт (альбом за атрибутом data-fancybox) */
   const galleryLinks = document.querySelectorAll('[data-fancybox="juligrain-works"]');

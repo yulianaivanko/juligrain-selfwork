@@ -43,9 +43,9 @@
 
   /* ---------- 3. Функції керування UI-станами ---------- */
 
-  const ERROR_CLASSES = ["border-red-600", "focus:border-red-600", "focus:ring-red-600/30"];
-  const SUCCESS_CLASSES = ["border-green-700", "focus:border-green-700", "focus:ring-green-700/30"];
-  const NORMAL_CLASSES = ["border-stone-300", "focus:border-sage", "focus:ring-gold/60"];
+  const ERROR_CLASSES = ["border-red-600", "focus:border-red-600", "focus:ring-red-600/30", "dark:border-red-400"];
+  const SUCCESS_CLASSES = ["border-green-700", "focus:border-green-700", "focus:ring-green-700/30", "dark:border-green-500"];
+  const NORMAL_CLASSES = ["border-stone-300", "focus:border-sage", "focus:ring-gold/60", "dark:border-stone-700"];
 
   // Стан Error: червона рамка, текст під полем, aria-invalid="true"
   function showError(field, message) {

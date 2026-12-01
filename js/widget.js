@@ -1,7 +1,7 @@
 /**
  * Калькулятор візиту JuliGrain.
- * Послуги, ціни й тривалість читаються з прайсу на сторінці (.service-card → .price-list),
- * тож калькулятор завжди збігається з актуальними цінами. Vanilla JS в IIFE, без глобальних змінних;
+ * Послуги, ціни й тривалість завантажуються асинхронно з data.json (спільний JuliData.load() з js/data.js),
+ * тож калькулятор і сторінка «Послуги» завжди показують однаковий прайс. Vanilla JS в IIFE, без глобальних змінних;
  * дані користувача виводяться лише через textContent.
  */
 (() => {
@@ -10,8 +10,8 @@
   const MAX_ITEMS = 10;
   const RECIPIENT_MAX = 30;
   const NAME_RE = /^[\p{L}][\p{L}\s'ʼ’-]*$/u;
-  const ERROR_CLASSES = ["border-red-600", "focus:border-red-600", "focus:ring-red-600/30", "bg-red-50"];
-  const NORMAL_CLASSES = ["border-stone-300", "focus:border-sage", "focus:ring-gold/60", "bg-white"];
+  const ERROR_CLASSES = ["border-red-600", "focus:border-red-600", "focus:ring-red-600/30", "bg-red-50", "dark:border-red-400", "dark:bg-red-950/40"];
+  const NORMAL_CLASSES = ["border-stone-300", "focus:border-sage", "focus:ring-gold/60", "bg-white", "dark:border-stone-700", "dark:bg-night-3"];
   const MSG = {
     noService: "Оберіть послугу зі списку.",
     duplicate: "Ця послуга вже є у вашому візиті.",
@@ -42,31 +42,26 @@
     return [h ? `${h} год` : "", m ? `${m} хв` : ""].filter(Boolean).join(" ");
   }
 
-  /** Збирає прайс зі сторінки: [{ name, services: [{ id, name, price, minutes }] }]. */
-  function readPriceList(doc) {
+  /** Перетворює data.json у групи калькулятора: [{ name, services: [{ id, name, price, minutes }] }]. */
+  function groupsFromData(data) {
     const groups = [];
-    doc.querySelectorAll(".service-price-content").forEach((content) => {
-      let current = null;
-      [...content.children].forEach((node) => {
-        if (node.matches(".price-group-title")) {
-          current = { name: groupName(node.textContent), services: [] };
-          groups.push(current);
-        } else if (node.matches(".price-list") && current) {
-          node.querySelectorAll("li").forEach((li) => {
-            const name = clean(li.querySelector(".price-name")?.textContent);
-            const price = Number(clean(li.querySelector(".price-meta strong")?.textContent).replace(/\D/g, ""));
-            const time = clean(li.querySelector(".price-meta span")?.textContent);
-            const minutes = /^\d+\s*хв$/.test(time) ? parseInt(time, 10) : 0;
-            if (!name || !Number.isFinite(price) || price <= 0) return; // пропускаємо пошкоджені рядки
-            current.services.push({ id: `${groups.length - 1}-${current.services.length}`, name, price, minutes });
-          });
-        }
-      });
-    });
-    return groups.filter((g) => g.services.length);
+    data.services.forEach((service) =>
+      service.groups.forEach((group) => {
+        const current = { name: groupName(group.name), services: [] };
+        group.items.forEach((item) => {
+          const name = clean(item.name);
+          const price = Number(item.price);
+          if (!name || !Number.isFinite(price) || price <= 0) return; // пропускаємо пошкоджені записи
+          const minutes = Number.isInteger(item.minutes) && item.minutes > 0 ? item.minutes : 0;
+          current.services.push({ id: `${groups.length}-${current.services.length}`, name, price, minutes, category: service.category });
+        });
+        if (current.services.length) groups.push(current);
+      }),
+    );
+    return groups;
   }
 
-  function initCalculator(root) {
+  async function initCalculator(root) {
     const el = {};
     root.querySelectorAll("[data-calc]").forEach((node) => {
       el[node.dataset.calc.replace(/-(\w)/g, (_, c) => c.toUpperCase())] = node;
@@ -78,8 +73,18 @@
       return;
     }
 
-    const groups = readPriceList(document);
+    // Поки йде запит до data.json, кнопка вибору недоступна й показує стан завантаження
+    el.open.disabled = true;
+    if (el.openLabel) el.openLabel.textContent = "Завантажуємо прайс…";
+    let groups = [];
+    try {
+      groups = groupsFromData(await window.JuliData.load());
+    } catch (error) {
+      console.warn("Калькулятор візиту:", error);
+    }
+    el.open.disabled = false;
     if (!groups.length) {
+      el.open.disabled = true;
       el.open.disabled = true;
       if (el.openLabel) el.openLabel.textContent = "Прайс недоступний";
       if (el.openHint) el.openHint.textContent = "Запишіться за телефоном +380 77 888 35 35";
@@ -213,7 +218,7 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className =
-          "min-h-10 shrink-0 whitespace-nowrap rounded-full border border-stone-300 px-4 py-2 text-sm transition hover:border-sage aria-pressed:border-sage aria-pressed:bg-sage aria-pressed:text-white";
+          "min-h-10 shrink-0 whitespace-nowrap rounded-full border border-stone-300 px-4 py-2 text-sm transition hover:border-sage aria-pressed:border-sage aria-pressed:bg-sage aria-pressed:text-white dark:border-stone-600 dark:hover:border-stone-300 dark:aria-pressed:border-moss dark:aria-pressed:bg-moss";
         b.textContent = label;
         b.setAttribute("aria-pressed", String(index === activeGroup));
         b.addEventListener("click", () => {
@@ -235,7 +240,7 @@
         const items = g.services.filter((s) => !query || normalize(s.name).includes(query));
         if (!items.length) return;
         const heading = document.createElement("p");
-        heading.className = "sticky top-0 z-10 bg-cream pb-1 pt-4 text-xs font-semibold uppercase tracking-[0.12em] text-muted";
+        heading.className = "sticky top-0 z-10 bg-cream pb-1 pt-4 text-xs font-semibold uppercase tracking-[0.12em] text-muted dark:bg-night dark:text-stone-300";
         heading.textContent = g.name;
         nodes.push(heading);
         items.forEach((s) => {
@@ -245,21 +250,21 @@
           row.dataset.id = s.id;
           row.setAttribute("aria-pressed", String(chosen));
           row.className =
-            "group/row flex w-full items-center justify-between gap-3 border-b border-stone-200 py-3 text-left transition hover:bg-linen/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold";
+            "group/row flex w-full items-center justify-between gap-3 border-b border-stone-200 py-3 text-left transition hover:bg-linen/70 dark:border-stone-700 dark:hover:bg-night-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold";
           const info = document.createElement("span");
           info.className = "min-w-0";
           const name = document.createElement("span");
           name.className = "block text-[15px] leading-snug";
           name.textContent = s.name;
           const meta = document.createElement("span");
-          meta.className = "mt-0.5 block text-sm text-muted";
+          meta.className = "mt-0.5 block text-sm text-muted dark:text-stone-300";
           meta.textContent = [formatUAH(s.price), s.minutes ? formatDuration(s.minutes) : "час уточнюється"].join(" · ");
           info.append(name, meta);
           const icon = document.createElement("span");
           icon.setAttribute("aria-hidden", "true");
           icon.className = chosen
-            ? "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-white"
-            : "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sage text-xl leading-none text-sage transition group-hover/row:bg-sage group-hover/row:text-white";
+            ? "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-white dark:bg-moss"
+            : "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sage text-xl leading-none text-sage transition group-hover/row:bg-sage group-hover/row:text-white dark:border-stone-300 dark:text-stone-100 dark:group-hover/row:bg-moss";
           icon.textContent = chosen ? "✓" : "+";
           row.setAttribute("aria-label", `${s.name}, ${formatUAH(s.price)}${chosen ? ", у візиті — натисніть, щоб прибрати" : ""}`);
           row.append(info, icon);
@@ -268,7 +273,7 @@
       });
       if (!nodes.length) {
         const empty = document.createElement("p");
-        empty.className = "py-10 text-center text-muted";
+        empty.className = "py-10 text-center text-muted dark:text-stone-300";
         empty.textContent = "Нічого не знайдено. Спробуйте інше слово або напрям «Усі».";
         nodes.push(empty);
       }

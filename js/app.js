@@ -1,3 +1,7 @@
+/* Спільний скрипт усіх сторінок JuliGrain: меню, тема, фільтр послуг, прайс у <dialog>,
+   лінивий iframe, поява карток і Vercel Web Analytics. */
+
+// ---------- Мобільне меню ----------
 const menuButton = document.querySelector(".menu-toggle");
 const navigation = document.querySelector("#site-navigation");
 function closeMenu(focus = false) {
@@ -15,32 +19,71 @@ menuButton.addEventListener("click", () => {
 navigation.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => closeMenu()));
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
-    document.querySelectorAll("details[open]").forEach((d) => (d.open = false));
+    document.querySelectorAll(".nav-services[open]").forEach((d) => (d.open = false));
     if (menuButton.getAttribute("aria-expanded") === "true") closeMenu(true);
   }
 });
 matchMedia("(min-width:768px)").addEventListener("change", () => closeMenu());
-const filters = [...document.querySelectorAll("[data-filter]")];
-function filterServices(category) {
-  filters.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === category)));
-  document
-    .querySelectorAll("[data-category]")
-    .forEach((c) => (c.hidden = category !== "all" && c.dataset.category !== category));
-}
-filters.forEach((b) => b.addEventListener("click", () => filterServices(b.dataset.filter)));
-document.querySelectorAll("[data-category-link]").forEach((a) =>
-  a.addEventListener("click", () => {
-    filterServices(a.dataset.categoryLink);
-    a.closest("details").open = false;
-  }),
-);
 document.addEventListener("click", (e) =>
-  document.querySelectorAll("details[open]").forEach((d) => {
+  document.querySelectorAll(".nav-services[open]").forEach((d) => {
     if (!d.contains(e.target)) d.open = false;
   }),
 );
 
-// Зовнішні сервіси (YouTube, карта) починають завантаження лише біля видимої області.
+// ---------- Світла / темна тема (Tailwind darkMode: "class" + localStorage) ----------
+(() => {
+  const KEY = "juligrain-theme";
+  const root = document.documentElement;
+  const toggle = document.querySelector("[data-theme-toggle]");
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  const read = () => {
+    try { return localStorage.getItem(KEY); } catch { return null; } // приватний режим / вимкнене сховище
+  };
+  function apply(dark) {
+    root.classList.toggle("dark", dark);
+    if (toggle) toggle.setAttribute("aria-pressed", String(dark));
+  }
+  apply(root.classList.contains("dark")); // клас уже поставив inline-скрипт у <head> до малювання
+  toggle?.addEventListener("click", () => {
+    const dark = !root.classList.contains("dark");
+    apply(dark);
+    try { localStorage.setItem(KEY, dark ? "dark" : "light"); } catch { /* вибір діє до перезавантаження */ }
+  });
+  // Поки користувач нічого не обирав вручну — слідуємо за темою системи
+  system.addEventListener("change", (e) => {
+    if (!read()) apply(e.matches);
+  });
+})();
+
+// ---------- Фільтр послуг (кнопки, пункти меню та ?category= в адресі) ----------
+const filters = [...document.querySelectorAll("[data-filter]")];
+function filterServices(category) {
+  if (!filters.some((b) => b.dataset.filter === category)) category = "all";
+  filters.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === category)));
+  document
+    .querySelectorAll("[data-render='services'] [data-category]")
+    .forEach((c) => (c.hidden = category !== "all" && c.dataset.category !== category));
+  const url = new URL(location.href);
+  if (category === "all") url.searchParams.delete("category");
+  else url.searchParams.set("category", category);
+  history.replaceState(null, "", url);
+}
+filters.forEach((b) => b.addEventListener("click", () => filterServices(b.dataset.filter)));
+if (filters.length) {
+  document.querySelectorAll("[data-category-link]").forEach((a) =>
+    a.addEventListener("click", (event) => {
+      event.preventDefault(); // уже на сторінці послуг — фільтруємо без перезавантаження
+      filterServices(a.dataset.categoryLink);
+      a.closest("details").open = false;
+      document.getElementById("catalog")?.scrollIntoView();
+    }),
+  );
+  document.addEventListener("juli:rendered", (e) => {
+    if (e.detail.name === "services") filterServices(new URLSearchParams(location.search).get("category") || "all");
+  });
+}
+
+// ---------- Зовнішні сервіси (YouTube, карта) завантажуються лише біля видимої області ----------
 function loadNearbyMedia(element) {
   element.src = element.dataset.src;
   element.removeAttribute("data-src");
@@ -54,13 +97,12 @@ if ("IntersectionObserver" in window) {
       loadNearbyMedia(target);
     });
   }, { rootMargin: "300px" });
-  deferredMedia.forEach(element => observer.observe(element));
+  deferredMedia.forEach((element) => observer.observe(element));
 } else {
   deferredMedia.forEach(loadNearbyMedia);
 }
 
-// Видимий фокус для вбудованих відео й карти. Коли фокус клавіатури переходить усередину
-// iframe, сам елемент не отримує :focus, тому позначаємо його класом, поки фокус всередині.
+// Видимий фокус для iframe: коли фокус клавіатури всередині, сам елемент не отримує :focus
 window.addEventListener("blur", () => setTimeout(() => {
   const active = document.activeElement;
   if (active && active.tagName === "IFRAME") active.classList.add("iframe-focused");
@@ -68,17 +110,17 @@ window.addEventListener("blur", () => setTimeout(() => {
 window.addEventListener("focus", () => document.querySelectorAll(".iframe-focused").forEach((f) => f.classList.remove("iframe-focused")));
 document.addEventListener("focusin", () => document.querySelectorAll(".iframe-focused").forEach((f) => f.classList.remove("iframe-focused")));
 
-// Прайс напряму відкривається в модальному вікні (<dialog>): закриття хрестиком, Esc або кліком по фону.
+// ---------- Прайс у модальному вікні (<dialog>) ----------
+// Картки створює data.js після fetch, тому слухаємо кліки делегуванням на document.
 (() => {
   const dialog = document.getElementById("price-dialog");
-  if (!dialog || typeof dialog.showModal !== "function") {
+  if (!dialog) return;
+  if (typeof dialog.showModal !== "function") {
     // Старий браузер без <dialog>: показуємо прайс просто в картці
-    document.querySelectorAll("[data-price-open]").forEach((button) =>
-      button.addEventListener("click", () => {
-        const content = button.nextElementSibling;
-        content.hidden = !content.hidden;
-      }),
-    );
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-price-open]");
+      if (button) button.nextElementSibling.hidden = !button.nextElementSibling.hidden;
+    });
     return;
   }
   const body = dialog.querySelector("[data-price-body]");
@@ -96,46 +138,36 @@ document.addEventListener("focusin", () => document.querySelectorAll(".iframe-fo
     }, reduce ? 0 : 180);
   }
 
-  document.querySelectorAll("[data-price-open]").forEach((button) =>
-    button.addEventListener("click", () => {
-      const card = button.closest(".service-card");
-      const content = button.nextElementSibling.cloneNode(true);
-      content.hidden = false;
-      content.removeAttribute("id");
-      title.textContent = card.querySelector("h3").textContent.trim();
-      eyebrow.textContent = card.querySelector(".service-content > p").textContent.trim();
-      body.replaceChildren(content);
-      body.scrollTop = 0;
-      opener = button;
-      document.documentElement.classList.add("overflow-hidden");
-      dialog.showModal();
-    }),
-  );
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-price-open]");
+    if (!button) return;
+    const card = button.closest(".service-card");
+    const content = button.nextElementSibling.cloneNode(true);
+    content.hidden = false;
+    title.textContent = card.querySelector("h3").textContent.trim();
+    eyebrow.textContent = card.querySelector(".service-content > p").textContent.trim();
+    body.replaceChildren(content);
+    body.scrollTop = 0;
+    opener = button;
+    document.documentElement.classList.add("overflow-hidden");
+    dialog.showModal();
+  });
   dialog.querySelector("[data-price-close]").addEventListener("click", close);
   dialog.addEventListener("cancel", (event) => {
     event.preventDefault();
     close();
   });
-  // Клік по затемненому фону (поза вмістом вікна)
   dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) close();
-  });
-  // Посилання всередині (до калькулятора) спершу закривають вікно
-  dialog.addEventListener("click", (event) => {
-    const link = event.target.closest('a[href^="#"]');
-    if (!link) return;
-    dialog.classList.remove("is-closing");
-    dialog.close();
+    if (event.target === dialog) close(); // клік по затемненому фону
   });
   dialog.addEventListener("close", () => {
     document.documentElement.classList.remove("overflow-hidden");
-    if (opener && !location.hash.startsWith("#calculator")) opener.focus();
+    if (opener) opener.focus();
   });
 })();
 
-// Плавна поява карток послуг під час прокрутки (лише якщо користувач не вимкнув анімації).
+// ---------- Плавна поява карток під час прокрутки (лише якщо анімації не вимкнено) ----------
 (() => {
-  const cards = document.querySelectorAll(".service-card");
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(({ isIntersecting, target }) => {
@@ -144,22 +176,29 @@ document.addEventListener("focusin", () => document.querySelectorAll(".iframe-fo
       observer.unobserve(target);
     });
   }, { rootMargin: "0px 0px -60px 0px" });
-  cards.forEach((card, index) => {
-    card.classList.add("reveal");
-    card.style.transitionDelay = `${(index % 3) * 90}ms`;
-    observer.observe(card);
-  });
-  // Після фільтра показані картки з'являються знову з легкою анімацією
-  document.querySelectorAll("[data-filter], [data-category-link]").forEach((control) =>
+  document.addEventListener("juli:rendered", () =>
+    document.querySelectorAll(".service-card:not(.reveal)").forEach((card, index) => {
+      card.classList.add("reveal");
+      card.style.transitionDelay = `${(index % 3) * 90}ms`;
+      observer.observe(card);
+    }),
+  );
+  filters.forEach((control) =>
     control.addEventListener("click", () =>
-      requestAnimationFrame(() =>
-        cards.forEach((card, index) => {
-          if (card.hidden) return;
-          card.classList.remove("is-visible");
-          card.style.transitionDelay = `${(index % 3) * 60}ms`;
-          requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("is-visible")));
-        }),
-      ),
+      document.querySelectorAll(".service-card.reveal:not([hidden])").forEach((card) => {
+        card.classList.add("is-visible"); // відфільтровані картки показуємо одразу
+      }),
     ),
   );
 })();
+
+// ---------- Vercel Web Analytics ----------
+// Скрипт віддає сам хостинг Vercel за адресою /_vercel/insights/. Локально й на інших хостингах
+// його немає, тому підключаємо лише на *.vercel.app — без помилок 404 у консолі під час розробки.
+if (location.hostname.endsWith(".vercel.app")) {
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  const insights = document.createElement("script");
+  insights.src = "/_vercel/insights/script.js";
+  insights.defer = true;
+  document.head.append(insights);
+}
