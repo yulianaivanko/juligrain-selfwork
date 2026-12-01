@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Mock-дані JuliGrain: асинхронне завантаження data.json (fetch + async/await) і рендеринг
  * напрямів, прайсу, відгуків та FAQ. Розмітка створюється через DOM API (createElement + textContent),
  * тому текст із JSON ніколи не інтерпретується як HTML.
@@ -60,7 +60,7 @@
   const picture = (service, sizes) =>
     h("img", {
       src: `${service.image}.webp`,
-      srcset: `${service.image}-480w.webp 480w, ${service.image}-680w.webp 680w, ${service.image}.webp 800w`,
+      srcset: `${service.image}-480w.webp 480w, ${service.image}-680w.webp 680w, ${service.image}.webp 960w`,
       sizes,
       alt: service.alt,
       width: 960,
