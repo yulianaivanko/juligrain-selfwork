@@ -6,7 +6,7 @@
 (() => {
   "use strict";
 
-  const DATA_URL = "data.json?v=20261201a";
+  const DATA_URL = "data.json?v=20261202a";
   const TIMEOUT_MS = 8000;
   let request = null; // один спільний запит на сторінку (віджет і каталог отримують ті самі дані)
   let loaded = null; // уже завантажені дані: прайс для модального вікна будується з них на вимогу
@@ -59,7 +59,8 @@
   }
 
   const IMG_CLASS = "aspect-[3/2] w-full object-cover";
-  const picture = (service, sizes) =>
+  // eager = картка в першому екрані: її фото — LCP, тож lazy лише затримав би його (Lighthouse: lcp-lazy-loaded)
+  const picture = (service, sizes, eager = false, priority = false) =>
     h("img", {
       src: `${service.image}.webp`,
       srcset: `${service.image}-480w.webp 480w, ${service.image}-680w.webp 680w, ${service.image}.webp 960w`,
@@ -67,7 +68,8 @@
       alt: service.alt,
       width: 960,
       height: 640,
-      loading: "lazy",
+      loading: eager ? "eager" : "lazy",
+      fetchpriority: priority ? "high" : null,
       decoding: "async",
       class: IMG_CLASS,
     });
@@ -113,9 +115,9 @@
 
     /** Сторінка послуг: повні картки з кнопкою прайсу та фільтрами за категорією. */
     services(root, data) {
-      root.replaceChildren(...data.services.map((service) =>
+      root.replaceChildren(...data.services.map((service, index) =>
         h("article", { class: "service-card group", "data-category": service.category, id: `service-${service.id}` },
-          h("div", { class: "overflow-hidden bg-linen dark:bg-night-2" }, picture(service, "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw")),
+          h("div", { class: "overflow-hidden bg-linen dark:bg-night-2" }, picture(service, "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw", index < 3, index === 0)),
           h("div", { class: "service-content" },
             h("p", { class: "mb-3 text-xs font-semibold uppercase tracking-[0.15em] text-muted dark:text-stone-300" }, service.eyebrow),
             // на сторінці послуг h1 → h2 картки (без пропуску рівня заголовка)

@@ -102,6 +102,21 @@ if ("IntersectionObserver" in window) {
   deferredMedia.forEach(loadNearbyMedia);
 }
 
+// Карта Google: заставка з кнопкою → iframe лише після кліку (без ~500 КБ сторонніх скриптів на старті)
+document.querySelectorAll("[data-map-src]").forEach((box) => {
+  box.querySelector("[data-map-load]").addEventListener("click", () => {
+    const map = document.createElement("iframe");
+    map.id = box.id;
+    map.className = "h-80 w-full rounded-2xl border-0 bg-linen shadow-ambient md:h-96 dark:bg-night-2";
+    map.src = box.dataset.mapSrc;
+    map.title = box.dataset.mapTitle;
+    map.referrerPolicy = "no-referrer-when-downgrade";
+    map.allowFullscreen = true;
+    box.replaceWith(map);
+    map.focus(); // клавіатурний фокус не губиться разом із натиснутою кнопкою
+  });
+});
+
 // Видимий фокус для iframe: коли фокус клавіатури всередині, сам елемент не отримує :focus
 window.addEventListener("blur", () => setTimeout(() => {
   const active = document.activeElement;

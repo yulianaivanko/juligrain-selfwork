@@ -6,7 +6,7 @@
     <title>Про студію, галерея робіт і відео | JuliGrain</title>
     <meta name="description" content="Студія краси JuliGrain у Львові: простір, підхід до гостей, галерея робіт майстрів і поради з догляду вдома.">
     <script>/* Тема до першого малювання: без «спалаху» світлої сторінки */(function(){var d=document.documentElement;try{var t=localStorage.getItem("juligrain-theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))d.classList.add("dark")}catch(e){}})();</script>
-    <link rel="stylesheet" href="css/site.min.css?v=20261201a">
+    <link rel="stylesheet" href="css/site.min.css?v=20261202a">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="assets/icons/logo.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -76,7 +76,7 @@
         <section class="about scroll-mt-28 bg-linen py-12 md:py-20 dark:bg-night-2" id="about" aria-labelledby="about-title">
           <div class="about-inner mx-auto grid w-full max-w-7xl items-center gap-8 px-4 md:grid-cols-2 md:gap-12 md:px-6 lg:px-8 xl:px-10">
             <div class="motion-photo about-image image-placeholder [&amp;_img]:h-80 [&amp;_img]:w-full [&amp;_img]:object-cover md:[&amp;_img]:h-96 overflow-hidden rounded-2xl">
-              <img src="assets/images/about-photo.webp" alt="Робоче місце майстра: кругле дзеркало, оливкове крісло й оливкове дерево біля вікна (ШІ-ілюстрація інтер’єру)" loading="lazy" width="720" height="560">
+              <img src="assets/images/about-photo.webp" srcset="assets/images/about-photo-480w.webp 480w, assets/images/about-photo.webp 720w" sizes="(min-width: 768px) 46vw, 92vw" alt="Робоче місце майстра: кругле дзеркало, оливкове крісло й оливкове дерево біля вікна (ШІ-ілюстрація інтер’єру)" fetchpriority="high" decoding="async" width="720" height="560">
             </div>
             <div class="about-content [&amp;_p]:text-muted space-y-4 dark:[&amp;_p]:text-stone-300">
               <div class="eyebrow mb-3 text-xs font-semibold uppercase tracking-[0.18em]">
@@ -107,23 +107,23 @@
             </div>
             <div class="flex flex-wrap justify-center gap-3 sm:gap-4">
               <a class="gallery-item group relative block w-[calc(50%-0.375rem)] overflow-hidden rounded-2xl bg-linen focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:w-[calc(50%-0.5rem)] md:w-[calc(20%-0.8rem)] dark:bg-night-2" href="assets/images/gallery-brows.webp" data-fancybox="juligrain-works" data-caption="Корекція та фарбування брів" title="Відкрити фото: Корекція та фарбування брів">
-                <img src="assets/images/gallery-brows-thumb.webp" alt="Брови після корекції форми та фарбування" loading="lazy" decoding="async" width="640" height="800" class="aspect-[4/5] h-full w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-105 motion-reduce:transition-none">
+                <img src="assets/images/gallery-brows-thumb.webp" srcset="assets/images/gallery-brows-thumb-320w.webp 320w, assets/images/gallery-brows-thumb-480w.webp 480w, assets/images/gallery-brows-thumb.webp 640w" sizes="(min-width: 768px) 19vw, 48vw" alt="Брови після корекції форми та фарбування" loading="lazy" decoding="async" width="640" height="800" class="aspect-[4/5] h-full w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-105 motion-reduce:transition-none">
                 <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-deep/80 to-transparent p-3 text-sm font-medium text-cream">Корекція та фарбування брів</span>
               </a>
               <a class="gallery-item group relative block w-[calc(50%-0.375rem)] overflow-hidden rounded-2xl bg-linen focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:w-[calc(50%-0.5rem)] md:w-[calc(20%-0.8rem)] dark:bg-night-2" href="assets/images/gallery-hair.webp" data-fancybox="juligrain-works" data-caption="Догляд і фарбування волосся" title="Відкрити фото: Догляд і фарбування волосся">
-                <img src="assets/images/gallery-hair-thumb.webp" alt="Довге волосся після фарбування й доглядової процедури" loading="lazy" decoding="async" width="640" height="800" class="aspect-[4/5] h-full w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-105 motion-reduce:transition-none">
+                <img src="assets/images/gallery-hair-thumb.webp" srcset="assets/images/gallery-hair-thumb-320w.webp 320w, assets/images/gallery-hair-thumb-480w.webp 480w, assets/images/gallery-hair-thumb.webp 640w" sizes="(min-width: 768px) 19vw, 48vw" alt="Довге волосся після фарбування й доглядової процедури" loading="lazy" decoding="async" width="640" height="800" class="aspect-[4/5] h-full w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-105 motion-reduce:transition-none">
                 <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-deep/80 to-transparent p-3 text-sm font-medium text-cream">Догляд і фарбування волосся</span>
               </a>
               <a class="gallery-item group relative block w-[calc(50%-0.375rem)] overflow-hidden rounded-2xl bg-linen focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:w-[calc(50%-0.5rem)] md:w-[calc(20%-0.8rem)] dark:bg-night-2" href="assets/images/gallery-nails-1.webp" data-fancybox="juligrain-works" data-caption="Манікюр: бордо з шимером" title="Відкрити фото: Манікюр: бордо з шимером">
-                <img src="assets/images/gallery-nails-1-thumb.webp" alt="Нігті з бордовим покриттям і шимером" loading="lazy" decoding="async" width="640" height="800" class="aspect-[4/5] h-full w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-105 motion-reduce:transition-none">
+                <img src="assets/images/gallery-nails-1-thumb.webp" srcset="assets/images/gallery-nails-1-thumb-320w.webp 320w, assets/images/gallery-nails-1-thumb-480w.webp 480w, assets/images/gallery-nails-1-thumb.webp 640w" sizes="(min-width: 768px) 19vw, 48vw" alt="Нігті з бордовим покриттям і шимером" loading="lazy" decoding="async" width="640" height="800" class="aspect-[4/5] h-full w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-105 motion-reduce:transition-none">
                 <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-deep/80 to-transparent p-3 text-sm font-medium text-cream">Манікюр: бордо з шимером</span>
               </a>
               <a class="gallery-item group relative block w-[calc(50%-0.375rem)] overflow-hidden rounded-2xl bg-linen focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:w-[calc(50%-0.5rem)] md:w-[calc(20%-0.8rem)] dark:bg-night-2" href="assets/images/gallery-nails-2.webp" data-fancybox="juligrain-works" data-caption="Манікюр: ніжний дизайн з лініями" title="Відкрити фото: Манікюр: ніжний дизайн з лініями">
-                <img src="assets/images/gallery-nails-2-thumb.webp" alt="Нюдовий манікюр з тонкими лініями" loading="lazy" decoding="async" width="640" height="800" class="aspect-[4/5] h-full w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-105 motion-reduce:transition-none">
+                <img src="assets/images/gallery-nails-2-thumb.webp" srcset="assets/images/gallery-nails-2-thumb-320w.webp 320w, assets/images/gallery-nails-2-thumb-480w.webp 480w, assets/images/gallery-nails-2-thumb.webp 640w" sizes="(min-width: 768px) 19vw, 48vw" alt="Нюдовий манікюр з тонкими лініями" loading="lazy" decoding="async" width="640" height="800" class="aspect-[4/5] h-full w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-105 motion-reduce:transition-none">
                 <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-deep/80 to-transparent p-3 text-sm font-medium text-cream">Манікюр: ніжний дизайн з лініями</span>
               </a>
               <a class="gallery-item group relative block w-[calc(50%-0.375rem)] overflow-hidden rounded-2xl bg-linen focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:w-[calc(50%-0.5rem)] md:w-[calc(20%-0.8rem)] dark:bg-night-2" href="assets/images/gallery-studio.webp" data-fancybox="juligrain-works" data-caption="Простір студії JuliGrain" title="Відкрити фото: Простір студії JuliGrain">
-                <img src="assets/images/gallery-studio-thumb.webp" alt="Інтер'єр кабінету студії JuliGrain" loading="lazy" decoding="async" width="640" height="800" class="aspect-[4/5] h-full w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-105 motion-reduce:transition-none">
+                <img src="assets/images/gallery-studio-thumb.webp" srcset="assets/images/gallery-studio-thumb-320w.webp 320w, assets/images/gallery-studio-thumb-480w.webp 480w, assets/images/gallery-studio-thumb.webp 640w" sizes="(min-width: 768px) 19vw, 48vw" alt="Інтер'єр кабінету студії JuliGrain" loading="lazy" decoding="async" width="640" height="800" class="aspect-[4/5] h-full w-full cursor-zoom-in object-cover transition duration-300 group-hover:scale-105 motion-reduce:transition-none">
                 <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-deep/80 to-transparent p-3 text-sm font-medium text-cream">Простір студії JuliGrain</span>
               </a>
             </div>
@@ -211,7 +211,7 @@
         <span>© 2026 JuliGrain</span><span><a class="underline underline-offset-4" href="privacy.html">Політика конфіденційності</a> · Навчальний MVP, ціни демонстраційні, ілюстрації створено генеративним ШІ</span>
       </div>
     </footer>
-    <script src="js/app.min.js?v=20261201a" defer></script>
-    <script src="assets/js/plugins.min.js?v=20261201a" defer></script>
+    <script src="js/app.min.js?v=20261202a" defer></script>
+    <script src="assets/js/plugins.min.js?v=20261202a" defer></script>
   </body>
 </html>
