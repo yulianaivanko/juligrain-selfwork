@@ -31,6 +31,20 @@
 
 HTML5, Tailwind CSS 3 (зібраний і мініфікований у `css/site.min.css`), Vanilla JavaScript (`*.min.js` через esbuild). Сторонні бібліотеки з CDN jsDelivr: **Swiper 11** (відгуки), **Fancybox 5** (галерея), **Typed.js 2** (hero). Хостинг — Vercel.
 
+## Сторонні ресурси та ліцензії
+
+| Ресурс | Де використано | Ліцензія / умови |
+|---|---|---|
+| Swiper 11.1.14 (jsDelivr) | слайдер відгуків | MIT |
+| Fancybox 5.0.36, @fancyapps/ui (jsDelivr) | галерея на «Про студію» | GPLv3 для некомерційних/відкритих проєктів; для комерційного сайту потрібна платна ліцензія |
+| Typed.js 2.1.0 (jsDelivr) | ефект друку в hero | MIT |
+| Cormorant Garamond, Inter (локальні woff2) | шрифти | SIL Open Font License 1.1 |
+| Google Maps embed, YouTube embed | карта, відео | умови використання Google / YouTube |
+| Vercel Web Analytics | статистика відвідувань | без cookies, лише на *.vercel.app |
+| Зображення | hero, послуги, інтер'єр, OG | згенеровано Figma AI для цього проєкту; фото галереї — власні фото студії |
+
+Це навчальний прототип: ціни демонстраційні, форми й заявки перевіряються лише в браузері й нікуди не надсилаються.
+
 ## Запуск локально
 
 ```
