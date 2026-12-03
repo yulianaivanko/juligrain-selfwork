@@ -60,9 +60,18 @@ const filters = [...document.querySelectorAll("[data-filter]")];
 function filterServices(category) {
   if (!filters.some((b) => b.dataset.filter === category)) category = "all";
   filters.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === category)));
-  document
-    .querySelectorAll("[data-render='services'] [data-category]")
-    .forEach((c) => (c.hidden = category !== "all" && c.dataset.category !== category));
+  const cards = [...document.querySelectorAll("[data-render='services'] [data-category]")];
+  cards.forEach((c) => (c.hidden = category !== "all" && c.dataset.category !== category));
+  // Мало карток — сітка змінює вигляд, щоб поруч не лишалось порожнього місця
+  const shown = cards.filter((c) => !c.hidden);
+  const grid = shown[0]?.parentElement;
+  if (grid) {
+    const wide = shown.length < 3;
+    grid.classList.toggle("is-wide", wide);
+    grid.classList.toggle("is-three", shown.length === 3);
+    cards.forEach((c) => c.classList.toggle("is-last", c === shown.at(-1)));
+    if (wide) shown.forEach((c) => (c.querySelector("img").sizes = "(min-width: 768px) 42vw, 92vw"));
+  }
   const url = new URL(location.href);
   if (category === "all") url.searchParams.delete("category");
   else url.searchParams.set("category", category);
@@ -118,7 +127,12 @@ document.querySelectorAll("[data-map-src]").forEach((box) => {
 });
 
 // Видимий фокус для iframe: коли фокус клавіатури всередині, сам елемент не отримує :focus
+// Лише для клавіатури: після дотику чи кліку рамка не потрібна.
+let keyboardUser = false;
+document.addEventListener("keydown", (e) => { if (e.key === "Tab") keyboardUser = true; }, true);
+document.addEventListener("pointerdown", () => { keyboardUser = false; }, true);
 window.addEventListener("blur", () => setTimeout(() => {
+  if (!keyboardUser) return;
   const active = document.activeElement;
   if (active && active.tagName === "IFRAME") active.classList.add("iframe-focused");
 }));

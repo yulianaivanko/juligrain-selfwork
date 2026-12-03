@@ -181,3 +181,62 @@ html.dark { color-scheme: dark; } /* календар у полі дати, см
 .dark iframe:focus-within, .dark iframe.iframe-focused { outline-color: #c5b39a; }
 /* стани завантаження data.json: [hidden] має перемагати flex/grid-утиліти */
 [data-status][hidden] { display: none !important; }
+
+/* iPhone Safari: 1vh не враховує панелі браузера, тому верх вікна ховався під адресою.
+   svh — висота екрана з видимими панелями. vh лишається запасним для старих браузерів. */
+@supports (height: 1svh) {
+  .price-dialog { max-height: min(85svh, 52rem); }
+  #service-picker { height: min(88svh, 48rem); max-height: min(88svh, 48rem); }
+  #booking-dialog { max-height: min(92svh, 48rem); }
+}
+
+/* Телефон: кнопки часу замість системного списку та підказка в порожньому полі дати */
+.time-grid { display: none; }
+@media (pointer: coarse) {
+  #calc-time { display: none; }
+  .time-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; min-height: 216px; }
+  .time-grid label { position: relative; cursor: pointer; }
+  .time-grid input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .time-grid span { display: flex; min-height: 48px; align-items: center; justify-content: center; border: 1px solid #d6d3d1; border-radius: .5rem; background: #fff; font-size: .875rem; white-space: nowrap; }
+  .time-grid input:checked + span { border-color: #2c3531; background: #2c3531; color: #fff; }
+  .time-grid input:focus-visible + span { outline: 3px solid #8c7a6b; outline-offset: 2px; }
+  #calc-date { position: relative; }
+  #calc-date.is-empty { color: transparent; }
+  #calc-date.is-empty::-webkit-datetime-edit, #calc-date.is-empty::-webkit-date-and-time-value { color: transparent; }
+  #calc-date.is-empty::before { content: "Оберіть дату"; position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #62665f; }
+}
+
+/* Кнопки й посилання не менші за 48 px на сенсорному екрані; темніша підказка (5,86:1) */
+@media (pointer: coarse) {
+  button, summary, .navigation a, footer a, a.min-h-11, a.inline-flex { min-height: 48px !important; }
+  .menu-toggle, .reviews-prev, .reviews-next, dialog button.h-11.w-11 { width: 48px; height: 48px; }
+}
+input::placeholder, textarea::placeholder { color: #62665f !important; opacity: 1 !important; }
+.dark .time-grid span { border-color: #44403c; background: #2a332e; color: #f5f5f4; }
+.dark .time-grid input:checked + span { border-color: #c5b39a; background: #c5b39a; color: #1b211e; }
+.dark #calc-date.is-empty::before { color: #d6d3d1; }
+.dark input::placeholder, .dark textarea::placeholder { color: #d6d3d1 !important; }
+
+/* ===== Каталог після фільтра: 1–2 напрями займають усю ширину =====
+   Фото ліворуч, опис і приклади цін праворуч, тож поруч із карткою немає порожнього місця. */
+.service-preview { display: none; }
+.service-grid.is-wide { grid-template-columns: minmax(0, 1fr); }
+.service-grid.is-wide .service-preview { display: block; }
+.service-grid.is-wide .service-card:hover { transform: none; }
+@media (min-width: 768px) {
+  .service-grid.is-wide .service-card { flex-direction: row; }
+  .service-grid.is-wide .service-photo { position: relative; flex: 0 0 42%; min-height: 26rem; }
+  .service-grid.is-wide .service-photo img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+  .service-grid.is-wide .service-content { padding: 2.25rem; }
+}
+@media (min-width: 640px) {
+  /* три картки у двох колонках (планшет): остання стає на весь рядок */
+  .service-grid.is-three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .service-grid.is-three > .is-last { grid-column: 1 / -1; flex-direction: row; }
+  .service-grid.is-three > .is-last .service-photo { flex: 0 0 50%; }
+}
+@media (min-width: 1024px) {
+  .service-grid.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .service-grid.is-three > .is-last { grid-column: auto; flex-direction: column; }
+  .service-grid.is-three > .is-last .service-photo { flex: none; }
+}

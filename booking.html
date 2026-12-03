@@ -6,7 +6,7 @@
     <title>Онлайн-запис і калькулятор візиту | JuliGrain</title>
     <meta name="description" content="Оберіть кілька процедур JuliGrain, бажану дату й час — калькулятор одразу покаже вартість і тривалість візиту. Запис або подарунковий сертифікат онлайн.">
     <script>/* Тема до першого малювання: без «спалаху» світлої сторінки */(function(){var d=document.documentElement;try{var t=localStorage.getItem("juligrain-theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))d.classList.add("dark")}catch(e){}})();</script>
-    <link rel="stylesheet" href="css/site.min.css?v=20261202a">
+    <link rel="stylesheet" href="css/site.min.css?v=20261203b">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="icon" href="assets/icons/logo.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -84,7 +84,7 @@
               </h1>
               <p class="text-muted dark:text-stone-300">
                 Додайте послуги, оберіть зручний час — і одразу побачите вартість та тривалість візиту.
-                Адміністраторка підтвердить запис дзвінком або повідомленням.
+                Це демонстрація: заявка нікуди не надсилається, для справжнього запису зателефонуйте в салон.
               </p>
             </div>
 
@@ -96,7 +96,7 @@
                     <button type="button" data-calc="open" aria-haspopup="dialog" aria-describedby="calc-service-error" class="group flex min-h-[4.75rem] w-full items-center justify-between gap-4 rounded-xl border border-dashed border-sage/50 bg-white px-4 py-3 text-left transition duration-200 hover:border-sage hover:bg-linen focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none dark:border-stone-500 dark:bg-night-3 dark:hover:border-stone-300 dark:hover:bg-night-2">
                       <span class="flex min-w-0 items-center gap-3">
                         <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage text-2xl leading-none text-white transition-transform duration-200 group-hover:rotate-90 motion-reduce:transition-none dark:bg-moss" aria-hidden="true">+</span>
-                        <span class="min-w-0"><span class="block truncate font-semibold text-sage dark:text-stone-100" data-calc="open-label">Обрати послуги</span><span class="block truncate text-sm text-muted dark:text-stone-300" data-calc="open-hint">Пошук по всьому прайсу салону</span></span>
+                        <span class="min-w-0"><span class="block truncate font-semibold text-sage dark:text-stone-100" data-calc="open-label">Обрати послуги</span><span class="block truncate text-sm text-muted dark:text-stone-300" data-calc="open-hint">Пошук по прайсу</span></span>
                       </span>
                       <svg class="h-5 w-5 shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none dark:text-stone-300" viewbox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"></path></svg>
                     </button>
@@ -111,8 +111,9 @@
                       <div class="min-h-[1.75rem]"><p id="calc-date-error" class="hidden pt-1.5 text-sm font-medium text-red-700 dark:text-red-300" role="alert" data-calc="date-error"></p></div>
                     </div>
                     <div class="min-w-0">
-                      <label for="calc-time" class="mb-2 block text-sm font-semibold text-sage dark:text-stone-100">Бажаний час</label>
+                      <label for="calc-time" id="calc-time-label" class="mb-2 block text-sm font-semibold text-sage dark:text-stone-100">Бажаний час</label>
                       <select id="calc-time" name="time" data-calc="time" class="form-field block h-12 min-h-12 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-4 py-3 text-base text-sage transition duration-200 hover:border-stone-400 focus:border-sage focus:outline-none focus:ring-2 focus:ring-gold/60 motion-reduce:transition-none dark:border-stone-700 dark:bg-night-3 dark:text-stone-100 dark:hover:border-stone-600 dark:focus:border-stone-300"><option value="">Будь-який</option><option value="09:00">09:00</option><option value="10:00">10:00</option><option value="11:00">11:00</option><option value="12:00">12:00</option><option value="13:00">13:00</option><option value="14:00">14:00</option><option value="15:00">15:00</option><option value="16:00">16:00</option><option value="17:00">17:00</option><option value="18:00">18:00</option><option value="19:00">19:00</option></select>
+                      <div class="time-grid" role="radiogroup" aria-labelledby="calc-time-label" data-calc="time-grid"></div>
                     </div>
                   </div>
 
@@ -134,7 +135,7 @@
                 <ol class="mt-auto grid gap-3 border-t border-stone-200 pt-5 text-sm text-muted sm:grid-cols-3 dark:border-stone-700 dark:text-stone-300" aria-label="Як записатися">
                   <li class="flex items-start gap-3"><span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-linen font-semibold text-sage dark:bg-night-2 dark:text-stone-100" aria-hidden="true">1</span>Оберіть одну або кілька послуг</li>
                   <li class="flex items-start gap-3"><span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-linen font-semibold text-sage dark:bg-night-2 dark:text-stone-100" aria-hidden="true">2</span>Вкажіть зручні дату й час</li>
-                  <li class="flex items-start gap-3"><span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-linen font-semibold text-sage dark:bg-night-2 dark:text-stone-100" aria-hidden="true">3</span>Залиште ім'я й телефон — ми передзвонимо</li>
+                  <li class="flex items-start gap-3"><span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-linen font-semibold text-sage dark:bg-night-2 dark:text-stone-100" aria-hidden="true">3</span>Залиште ім'я й телефон (демонстрація)</li>
                 </ol>
               </form>
 
@@ -187,9 +188,13 @@
           <label for="picker-search" class="sr-only">Пошук послуги</label>
           <div class="relative">
             <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted dark:text-stone-300" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-            <input type="search" id="picker-search" placeholder="Пошук: стрижка, манікюр, пілінг…" autocomplete="off" class="form-field block h-12 w-full rounded-lg border border-stone-300 bg-white pl-12 pr-4 text-base text-sage transition duration-200 hover:border-stone-400 focus:border-sage focus:outline-none focus:ring-2 focus:ring-gold/60 dark:border-stone-700 dark:bg-night-3 dark:text-stone-100 dark:hover:border-stone-600 dark:focus:border-stone-300">
+            <input type="search" id="picker-search" placeholder="Пошук послуги" autocomplete="off" class="form-field block h-12 w-full rounded-lg border border-stone-300 bg-white pl-12 pr-4 text-base text-sage transition duration-200 hover:border-stone-400 focus:border-sage focus:outline-none focus:ring-2 focus:ring-gold/60 dark:border-stone-700 dark:bg-night-3 dark:text-stone-100 dark:hover:border-stone-600 dark:focus:border-stone-300">
           </div>
-          <div class="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 [&amp;::-webkit-scrollbar]:hidden" role="group" aria-label="Напрями" data-picker-chips></div>
+          <div class="relative -mx-5 mt-3 sm:-mx-8">
+            <div class="flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:px-8 [&amp;::-webkit-scrollbar]:hidden" role="group" aria-label="Напрями" data-picker-chips></div>
+            <button type="button" class="absolute inset-y-0 left-0 hidden w-16 items-center justify-start bg-gradient-to-r from-cream via-cream/90 to-transparent pb-1 pl-2 sm:pl-4 dark:from-night dark:via-night/90" tabindex="-1" aria-label="Попередні напрями" data-chips-prev><span class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 bg-white text-lg text-sage shadow-sm transition hover:border-sage dark:border-stone-600 dark:bg-night-3 dark:text-stone-100 dark:hover:border-stone-300" aria-hidden="true">‹</span></button>
+            <button type="button" class="absolute inset-y-0 right-0 hidden w-16 items-center justify-end bg-gradient-to-l from-cream via-cream/90 to-transparent pb-1 pr-2 sm:pr-4 dark:from-night dark:via-night/90" tabindex="-1" aria-label="Наступні напрями" data-chips-next><span class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 bg-white text-lg text-sage shadow-sm transition hover:border-sage dark:border-stone-600 dark:bg-night-3 dark:text-stone-100 dark:hover:border-stone-300" aria-hidden="true">›</span></button>
+          </div>
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-3 sm:px-8" data-picker-list></div>
         <p class="hidden bg-red-50 px-5 py-2 text-sm font-medium text-red-700 sm:px-8 dark:bg-red-950/40 dark:text-red-300" role="alert" data-picker-msg></p>
@@ -230,7 +235,7 @@
               <textarea id="booking-comment" name="comment" rows="2" maxlength="300" class="form-field block min-w-full rounded-lg border border-stone-300 bg-white px-4 py-3 text-base text-sage transition duration-200 hover:border-stone-400 focus:border-sage focus:outline-none focus:ring-2 focus:ring-gold/60 motion-reduce:transition-none resize-none dark:border-stone-700 dark:bg-night-3 dark:text-stone-100 dark:hover:border-stone-600 dark:focus:border-stone-300"></textarea>
             </div>
             <button type="submit" class="button inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-sage px-6 py-3 text-center font-semibold text-white transition duration-200 hover:bg-deep focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:opacity-60 dark:bg-moss dark:hover:bg-sage">Підтвердити запис</button>
-            <p class="text-center text-xs text-muted dark:text-stone-300">Адміністраторка зателефонує, щоб підтвердити час.</p>
+            <p class="text-center text-xs text-muted dark:text-stone-300">Демонстрація: дані нікуди не надсилаються.</p>
           </form>
         </div>
         <div class="hidden px-5 py-10 text-center sm:px-8" data-booking-step="done">
@@ -238,7 +243,7 @@
             <svg class="h-7 w-7" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"></path></svg>
           </div>
           <h3 class="mb-3 font-display text-3xl font-semibold leading-tight" tabindex="-1" data-booking-done-title>Дякуємо!</h3>
-          <p class="mb-6 text-muted dark:text-stone-300" data-booking-done-text>Запис прийнято.</p>
+          <p class="mb-6 text-muted dark:text-stone-300" data-booking-done-text>Це демонстрація.</p>
           <button type="button" class="button inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-sage px-6 py-3 font-semibold text-white transition duration-200 hover:bg-deep dark:bg-moss dark:hover:bg-sage" data-booking-close>Готово</button>
         </div>
       </div>
@@ -278,8 +283,8 @@
         <span>© 2026 JuliGrain</span><span><a class="underline underline-offset-4" href="privacy.html">Політика конфіденційності</a> · Навчальний MVP, ціни демонстраційні, заявки не надсилаються, ілюстрації створено генеративним ШІ</span>
       </div>
     </footer>
-    <script src="js/app.min.js?v=20261202a" defer></script>
-    <script src="js/data.min.js?v=20261202a" defer></script>
-    <script src="js/widget.min.js?v=20261202a" defer></script>
+    <script src="js/app.min.js?v=20261203b" defer></script>
+    <script src="js/data.min.js?v=20261203b" defer></script>
+    <script src="js/widget.min.js?v=20261203b" defer></script>
   </body>
 </html>

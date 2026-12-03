@@ -6,7 +6,7 @@
 (() => {
   "use strict";
 
-  const DATA_URL = "data.json?v=20261202a";
+  const DATA_URL = "data.json?v=20261203b";
   const TIMEOUT_MS = 8000;
   let request = null; // один спільний запит на сторінку (віджет і каталог отримують ті самі дані)
   let loaded = null; // уже завантажені дані: прайс для модального вікна будується з них на вимогу
@@ -77,7 +77,7 @@
   const durationText = (minutes) => (minutes ? `${minutes} хв` : "за консультацією");
 
   /** Прайс напряму. Будується лише при відкритті вікна (app.js), а не для всіх карток одразу:
-      так у DOM сторінки немає 180 прихованих рядків прайсу (менший DOM — швидший рендер). */
+      так у DOM сторінки немає 178 прихованих рядків прайсу (менший DOM — швидший рендер). */
   function priceContent(service, updated) {
     const box = h("div", { class: "service-price-content" });
     service.groups.forEach((group) => {
@@ -98,6 +98,19 @@
   const count = (service) => service.groups.reduce((sum, g) => sum + g.items.length, 0);
   const minPrice = (service) => Math.min(...service.groups.flatMap((g) => g.items.map((i) => i.price)));
 
+  /** До 6 прикладів із прайсу для широкої картки: по черзі з кожної групи, без повторів тієї самої процедури. */
+  function priceExamples(service, limit = 6) {
+    const key = (name) => name.toLowerCase().split(/[\s(]+/).slice(0, 3).join(" ");
+    const seen = new Set();
+    const queues = service.groups.map((g) =>
+      g.items.filter((item) => !seen.has(key(item.name)) && seen.add(key(item.name))));
+    const result = [];
+    for (let i = 0; result.length < limit && queues.some((q) => i < q.length); i++) {
+      queues.forEach((q) => i < q.length && result.length < limit && result.push(q[i]));
+    }
+    return result;
+  }
+
   const RENDERERS = {
     /** Головна: компактні картки напрямів із посиланням на прайс. */
     directions(root, data) {
@@ -117,12 +130,24 @@
     services(root, data) {
       root.replaceChildren(...data.services.map((service, index) =>
         h("article", { class: "service-card group", "data-category": service.category, id: `service-${service.id}` },
-          h("div", { class: "overflow-hidden bg-linen dark:bg-night-2" }, picture(service, "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw", index < 3, index === 0)),
+          h("div", { class: "service-photo overflow-hidden bg-linen dark:bg-night-2" }, picture(service, "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw", index < 3, index === 0)),
           h("div", { class: "service-content" },
             h("p", { class: "mb-3 text-xs font-semibold uppercase tracking-[0.15em] text-muted dark:text-stone-300" }, service.eyebrow),
             // на сторінці послуг h1 → h2 картки (без пропуску рівня заголовка)
             h("h2", { class: "mb-3 break-words font-display text-2xl font-semibold leading-tight" }, service.title),
             h("p", { class: "mb-5 text-sm text-muted dark:text-stone-300" }, service.description),
+            // видно лише у широкій картці (після фільтра), див. .service-grid.is-wide
+            h("div", { class: "service-preview mb-6" },
+              h("p", { class: "mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted dark:text-stone-300" }, "Приклади з прайсу"),
+              h("ul", { class: "grid gap-x-8 lg:grid-cols-2" },
+                priceExamples(service).map((item) =>
+                  h("li", { class: "flex items-start justify-between gap-4 border-b border-[#ddd7d0] py-2.5 text-sm dark:border-stone-700" },
+                    h("span", { class: "min-w-0 [overflow-wrap:anywhere]" }, item.name),
+                    h("strong", { class: "shrink-0 whitespace-nowrap" }, formatUAH(item.price))))),
+              h("a", {
+                href: "booking.html",
+                class: "button mt-6 inline-flex min-h-12 items-center justify-center rounded-lg bg-sage px-6 py-3 font-semibold text-white transition duration-200 hover:bg-deep dark:bg-moss dark:hover:bg-sage",
+              }, "Розрахувати візит")),
             h("div", { class: "mt-auto border-t border-[#ddd7d0] pt-1 dark:border-stone-700" },
               h("button", {
                 type: "button",

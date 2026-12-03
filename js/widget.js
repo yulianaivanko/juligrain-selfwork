@@ -58,7 +58,136 @@
         if (current.services.length) groups.push(current);
       }),
     );
+    groups.forEach(assignFamilies);
+    groups.forEach((g) =>
+      g.services.forEach((s) => {
+        const slot = SLOT_RULES.find(([, re]) => re.test(s.name));
+        s.slot = slot ? `slot|${slot[0]}` : s.family || "";
+        s.slotText = slot ? slot[2] : "";
+      }),
+    );
     return groups;
+  }
+
+  /**
+   * Варіанти однієї процедури (довжина, складність, зона, техніка, тривалість).
+   * В одному візиті може бути лише один варіант: немає сенсу записуватись на стрижку
+   * і 1, і 2 довжини або на чоловічу стрижку машинкою і машинкою+ножицями одночасно.
+   */
+  const FAMILY_RULES = [
+    ["Жіноча стрижка", /^Жіноча стрижка/i],
+    ["Укладка волосся", /^Укладка волосся/i],
+    ["Накрутка", /^Накрутка/i],
+    ["Зачіска", /(^|\s)зачіска \d/i],
+    ["Фарбування в один колір", /^Фарбування\/тонування в один колір/i],
+    ["Прикореневе фарбування", /^Прикореневе фарбування/i],
+    ["Миття голови", /^Миття голови для жінок/i],
+    ["Експрес догляд Dr/Sorbie", /^Експрес догляд/i],
+    ["Колагенова маска", /^Колагенова маска/i],
+    ["Реконструкція Dr. Sorbie", /Dr\. Sorbie/i],
+    ["Реконструкція Na Golovy", /Na Golovy/i],
+    ["Реконструкція Black Label", /Black Label/i],
+    ["Lebel Абсолютне щастя", /^Lebel/i],
+    ["Чоловіча стрижка", /чоловіча стрижка/i],
+    ["Консультація косметолога", /^Консультація косметолога/i],
+    ["Міофасціальний масаж обличчя", /^Міофасціальний масаж/i],
+    ["Вогонь і лід Is Clinical", /^Вогонь і лід/i],
+    ["Пілінг PRX-T33", /^Пілінг PRX/i],
+    ["Пілінг Bioreppel", /^Пілінг Bioreppel/i],
+    ["Лімфодренажний масаж + LED", /^Лімфодренажний масаж обличчя/i],
+    ["Базовий догляд BDR", /^Базовий догляд за чутливою/i],
+    ["Електростатичний лімфодренажний масаж", /^Електростатичний лімфодренажний/i],
+    ["Ботулінотерапія міжбрів’я", /^Ділянка міжбрів/i],
+    ["Нарощення нігтів", /нарощення нігтів|корекція нарощення/i],
+    ["Покриття нігтів", /^Покриття/i],
+    ["Зняття гель-лаку", /^Зняття гель-лаку/i],
+    ["Манікюр", /манікюр|^Комплекс біологічний/i],
+    ["Педикюр", /педикюр/i],
+    ["Брови", /брів/i],
+    ["Вії", /вій/i],
+    ["Cryo T-Shock антивікова терапія", /антивікова терапія/i],
+    ["Cryo T-Shock целюліт", /целюліт \d/i],
+    ["Cryo T-Shock: живіт", /на животі/i],
+    ["Cryo T-Shock: стегна", /на стегнах/i],
+    ["Cryo T-Shock: руки", /на руках/i],
+  ];
+
+  /** Тут назви варіантів відрізняються в середині, тому показуємо повну назву кожного. */
+  const FULL_LABELS = new Set([
+    "Консультація косметолога",
+    "Міофасціальний масаж обличчя",
+    "Вогонь і лід Is Clinical",
+    "Лімфодренажний масаж + LED",
+    "Базовий догляд BDR",
+    "Зняття гель-лаку",
+  ]);
+
+  /**
+   * Послуги, які за один візит роблять лише раз, навіть якщо це різні рядки прайсу:
+   * жіноча й підліткова стрижка разом — дивно, тому решта стає неактивною.
+   */
+  const SLOT_RULES = [
+    ["Стрижка", /стрижк/i, "стрижку"],
+    ["Миття голови", /^Миття голови/i, "миття голови"],
+    // не можна фарбуватися водночас у чорний і в блонд
+    ["Фарбування волосся", /^Фарбування\/тонування|^Прикореневе фарбування|вихід з чорного|^Тотал блонд|^Техніка фарбування/i, "фарбування волосся"],
+    ["Укладка", /^Укладка волосся|^Накрутка|зачіска \d|^Вирівнювання волосся/i, "укладку чи зачіску"],
+    ["Догляд за волоссям", /^Реконструкція волосся|^Зволоження волосся|^Експрес догляд|^Колагенова маска|^Lebel/i, "догляд за волоссям"],
+    ["Консультація", /^Консультація косметолога/i, "консультацію"],
+    ["Масаж обличчя", /масаж (обличчя|шия)|^Міофасціальний масаж|^Тонізуючий масаж|^Зволожуючий масаж/i, "масаж обличчя"],
+    ["Пілінг", /^Пілінг|^Re-action/i, "пілінг"],
+    ["Маска", /^Маска /i, "маску"],
+    ["Манікюр", /манікюр|^Комплекс біологічний|^Комплекс (корекція )?нарощення|^Комплекс класичний \(/i, "манікюр"],
+    ["Зняття покриття", /^Зняття (гель-лаку|звичайного лаку)/i, "зняття покриття"],
+    ["Педикюр", /педикюр/i, "педикюр"],
+    ["Cryo обличчя", /^Cryo t-shock (зморшки|обличчя|корекція|тонізація|стимуляція|антивікова)/i, "Cryo T-Shock для обличчя"],
+    ["Антицелюлітний", /целюліт/i, "антицелюлітний масаж"],
+  ];
+
+  const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+  /** Позначає варіанти: s.family (ключ), s.familyTitle (назва процедури), s.option (що обирають). */
+  function assignFamilies(group) {
+    const buckets = new Map();
+    group.services.forEach((s) => {
+      const rule = FAMILY_RULES.find(([, re]) => re.test(s.name));
+      if (!rule) return;
+      if (!buckets.has(rule[0])) buckets.set(rule[0], []);
+      buckets.get(rule[0]).push(s);
+    });
+    buckets.forEach((members, ruleTitle) => {
+      if (members.length < 2) return; // одна послуга — звичайний рядок
+      const words = members.map((s) => s.name.split(" "));
+      let common = 0;
+      while (words.every((w) => w[common] !== undefined && w[common].toLowerCase() === words[0][common].toLowerCase())) common++;
+      const sameName = words.every((w) => w.length === common);
+      if (!sameName) {
+        // спільний початок — назва процедури; решта — варіант («1 довжина», «На плойку 2 довжина»)
+        while (common > 0 && words.some((w) => w.length === common)) common--; // кожному варіанту лишаємо хоча б слово
+        while (common > 0 && /^[\p{L}]{1,2}$/u.test(words[0][common - 1])) common--; // не обриваємо на «на», «і», «та»
+      }
+      let labels = sameName
+        ? members.map((s) => formatDuration(s.minutes) || s.name) // однакові назви — різниться лише тривалість
+        : words.map((w) => w.slice(common).join(" ").replace(/^\((.*)\)$/, "$1").trim());
+      if (FULL_LABELS.has(ruleTitle)) labels = members.map((s) => s.name);
+      labels = labels.map((l, i) =>
+        labels.indexOf(l) !== labels.lastIndexOf(l) && members[i].minutes ? `${l}, ${formatDuration(members[i].minutes)}` : l
+      );
+      const title = sameName ? members[0].name : common >= 2 && !FULL_LABELS.has(ruleTitle) ? words[0].slice(0, common).join(" ") : ruleTitle;
+      // впорядковуємо варіанти: 1, 2, 3 довжина; спершу «На плойку», потім «На утюжок»
+      const order = members.map((s, i) => ({ s, label: labels[i] }));
+      if (!sameName) order.sort((x, y) => x.label.localeCompare(y.label, "uk", { numeric: true }));
+      order.forEach(({ s, label }, i) => {
+        members[i] = s;
+        labels[i] = label;
+      });
+      members.forEach((s, i) => {
+        s.family = `${group.name}|${ruleTitle}`;
+        s.familyTitle = title;
+        s.option = capitalize(labels[i]);
+        s.optionOrder = i;
+      });
+    });
   }
 
   async function initCalculator(root) {
@@ -85,7 +214,6 @@
     el.open.disabled = false;
     if (!groups.length) {
       el.open.disabled = true;
-      el.open.disabled = true;
       if (el.openLabel) el.openLabel.textContent = "Прайс недоступний";
       if (el.openHint) el.openHint.textContent = "Запишіться за телефоном +380 77 888 35 35";
       el.note.textContent = "Не вдалося завантажити прайс. Зателефонуйте нам, і ми все розрахуємо.";
@@ -94,6 +222,34 @@
     const byId = new Map();
     groups.forEach((g) => g.services.forEach((s) => byId.set(s.id, { ...s, group: g.name })));
     const selected = [];
+    const families = new Map(); // ключ → { key, title, members }
+    groups.forEach((g) =>
+      g.services.forEach((s) => {
+        if (!s.family) return;
+        if (!families.has(s.family)) families.set(s.family, { key: s.family, title: s.familyTitle, members: [] });
+        families.get(s.family).members.push(s);
+      })
+    );
+    families.forEach((f) => {
+      f.members.sort((a, b) => a.optionOrder - b.optionOrder);
+      // «Не знаю, яку обрати»: довжину чи вид процедури підкаже майстер на консультації
+      const first = f.members[0];
+      const timed = f.members.map((m) => m.minutes).filter(Boolean);
+      f.consult = {
+        id: `${first.id}-consult`,
+        name: `${f.title} — варіант підкаже майстер`,
+        price: Math.min(...f.members.map((m) => m.price)),
+        minutes: timed.length ? Math.min(...timed) : 0,
+        undecided: true,
+        family: f.key,
+        slot: first.slot,
+        slotText: first.slotText,
+        option: "Підкаже майстер",
+        group: first.group,
+      };
+      byId.set(f.consult.id, f.consult);
+    });
+    const expanded = new Set(); // відкриті у вікні вибору процедури з варіантами
 
     function setError(input, box, message) {
       if (!box) return;
@@ -112,11 +268,21 @@
       el.serviceError.classList.toggle("hidden", !message);
     }
 
+    /** Обрана послуга, через яку цю обрати не можна (той самий «слот»: стрижка, довжина…), або null. */
+    function blockedBy(service) {
+      if (!service || !service.slot) return null;
+      return selected.find((s) => s.slot === service.slot && s.id !== service.id) || null;
+    }
+    const blockedHint = (service) => (service.slotText ? `Уже обрано ${service.slotText}` : "Уже обрано інший варіант");
+
     /** Додає послугу за id. Повертає текст помилки або "". */
     function add(id) {
       const service = byId.get(id);
       if (!service) return MSG.noService;
       if (selected.some((s) => s.id === service.id)) return MSG.duplicate;
+      // інший варіант тієї самої процедури (довжина, зона, техніка) або друга стрижка — не додаємо
+      const taken = blockedBy(service);
+      if (taken) return `У візиті вже є «${taken.name}». Щоб обрати іншу, спершу приберіть цю послугу.`;
       if (selected.length >= MAX_ITEMS) return MSG.tooMany;
       selected.push(service);
       showServiceError("");
@@ -161,7 +327,9 @@
           title.textContent = s.name;
           const meta = document.createElement("p");
           meta.className = "text-stone-300";
-          meta.textContent = [formatUAH(s.price), s.minutes ? formatDuration(s.minutes) : "час уточнюється"].join(" · ");
+          meta.textContent = s.undecided
+            ? `від ${formatUAH(s.price)} · уточнить майстер`
+            : [formatUAH(s.price), s.minutes ? formatDuration(s.minutes) : "час уточнюється"].join(" · ");
           info.append(title, meta);
           const del = document.createElement("button");
           del.type = "button";
@@ -177,10 +345,11 @@
 
       const total = selected.reduce((sum, s) => sum + s.price, 0);
       const minutes = selected.reduce((sum, s) => sum + s.minutes, 0);
-      const unknownTime = selected.some((s) => !s.minutes);
+      const unknownTime = selected.some((s) => !s.minutes || s.undecided);
+      const approx = selected.some((s) => s.undecided) ? "від " : ""; // ціну уточнить майстер
       el.count.textContent = String(selected.length);
       el.duration.textContent = selected.length ? formatDuration(minutes) + (unknownTime ? " + уточнюється" : "") : "—";
-      el.total.textContent = formatUAH(total);
+      el.total.textContent = approx + formatUAH(total);
 
       const recipient = recipientValue();
       if (el.recipient) setError(el.recipient, el.recipientError, recipient.error || "");
@@ -194,7 +363,7 @@
       if (el.date) setError(el.date, el.dateError, date.error || "");
       el.send.disabled = !selected.length || Boolean(recipient.error) || Boolean(date.error);
       if (el.openLabel) el.openLabel.textContent = selected.length ? "Додати ще послугу" : "Обрати послуги";
-      if (el.openHint) el.openHint.textContent = selected.length ? `Обрано: ${selected.length} з ${MAX_ITEMS}` : "Пошук по всьому прайсу салону";
+      if (el.openHint) el.openHint.textContent = selected.length ? `Обрано: ${selected.length} з ${MAX_ITEMS}` : "Пошук по прайсу";
       if (picker && picker.open) renderPicker();
     }
 
@@ -208,9 +377,19 @@
 
     const normalize = (text) => text.toLowerCase().replace(/[ʼ’']/g, "'");
 
-    function pickerMessage(message) {
+    function pickerMessage(message, tone = "error") {
       pickerMsg.textContent = message;
       pickerMsg.classList.toggle("hidden", !message);
+      const info = tone === "info";
+      pickerMsg.classList.toggle("bg-red-50", !info);
+      pickerMsg.classList.toggle("text-red-700", !info);
+      pickerMsg.classList.toggle("bg-linen", info);
+      pickerMsg.classList.toggle("dark:bg-night-2", info);
+      pickerMsg.classList.toggle("dark:bg-red-950/40", !info);
+      pickerMsg.classList.toggle("dark:text-red-300", !info);
+      pickerMsg.classList.toggle("text-sage", info);
+      pickerMsg.classList.toggle("dark:text-stone-100", info);
+      pickerMsg.setAttribute("role", info ? "status" : "alert");
     }
 
     function renderChips() {
@@ -230,6 +409,162 @@
         return b;
       };
       pickerChips.replaceChildren(chip("Усі", -1), ...groups.map((g, i) => chip(g.name, i)));
+      pickerChips.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      updateChipArrows();
+    }
+
+    // Напрями гортаються вбік: коліщатком миші, стрілками по краях (комп'ютер) або пальцем (телефон)
+    const chipsPrev = picker && picker.querySelector("[data-chips-prev]");
+    const chipsNext = picker && picker.querySelector("[data-chips-next]");
+    function updateChipArrows() {
+      if (!chipsPrev || !chipsNext) return;
+      const fine = matchMedia("(pointer: fine)").matches;
+      const max = pickerChips.scrollWidth - pickerChips.clientWidth;
+      const show = (btn, visible) => {
+        btn.classList.toggle("hidden", !visible);
+        btn.classList.toggle("flex", visible);
+      };
+      show(chipsPrev, fine && pickerChips.scrollLeft > 4);
+      show(chipsNext, fine && pickerChips.scrollLeft < max - 4);
+    }
+    if (pickerChips) {
+      pickerChips.addEventListener(
+        "wheel",
+        (event) => {
+          if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return; // тачпад гортає вбік сам
+          if (pickerChips.scrollWidth <= pickerChips.clientWidth) return;
+          event.preventDefault();
+          pickerChips.scrollLeft += event.deltaY;
+        },
+        { passive: false }
+      );
+      pickerChips.addEventListener("scroll", updateChipArrows, { passive: true });
+      window.addEventListener("resize", updateChipArrows);
+      const step = (dir) => pickerChips.scrollBy({ left: dir * pickerChips.clientWidth * 0.7, behavior: reduceMotionPicker() ? "auto" : "smooth" });
+      chipsPrev?.addEventListener("click", () => step(-1));
+      chipsNext?.addEventListener("click", () => step(1));
+    }
+    function reduceMotionPicker() {
+      return matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    const metaText = (s) => [formatUAH(s.price), s.minutes ? formatDuration(s.minutes) : "час уточнюється"].join(" · ");
+    const variantsWord = (n) => {
+      const a = n % 10;
+      const b = n % 100;
+      return a === 1 && b !== 11 ? "варіант" : a >= 2 && a <= 4 && (b < 12 || b > 14) ? "варіанти" : "варіантів";
+    };
+
+    function pickerIcon(state) {
+      const icon = document.createElement("span");
+      icon.setAttribute("aria-hidden", "true");
+      icon.className =
+        state === "blocked"
+          ? "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-stone-300 text-xl leading-none text-stone-400 dark:border-stone-700 dark:text-stone-500"
+          : state === "chosen"
+          ? "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-white dark:bg-moss"
+          : "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sage text-xl leading-none text-sage transition group-hover/row:bg-sage group-hover/row:text-white dark:border-stone-300 dark:text-stone-100 dark:group-hover/row:bg-moss";
+      icon.textContent = state === "chosen" ? "✓" : state === "open" ? "−" : "+";
+      return icon;
+    }
+
+    function pickerRow(title, metaLine, attrs) {
+      const row = document.createElement("button");
+      row.type = "button";
+      Object.entries(attrs).forEach(([k, v]) => row.setAttribute(k, v));
+      row.className =
+        "group/row flex w-full items-center justify-between gap-3 border-b border-stone-200 py-3 text-left transition hover:bg-linen/70 dark:border-stone-700 dark:hover:bg-night-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold";
+      const info = document.createElement("span");
+      info.className = "min-w-0";
+      const name = document.createElement("span");
+      name.className = "block text-[15px] leading-snug";
+      name.textContent = title;
+      const meta = document.createElement("span");
+      meta.className = "mt-0.5 block text-sm text-muted dark:text-stone-300";
+      meta.textContent = metaLine;
+      info.append(name, meta);
+      row.append(info);
+      return row;
+    }
+
+    function disableRow(row) {
+      row.disabled = true;
+      row.classList.remove("hover:bg-linen/70", "dark:hover:bg-night-3");
+      row.classList.add("cursor-not-allowed", "text-stone-400", "dark:text-stone-500");
+      row.querySelectorAll(".text-muted").forEach((m) => {
+        m.classList.remove("text-muted", "dark:text-stone-300");
+        m.classList.add("text-stone-400", "dark:text-stone-500");
+      });
+    }
+
+    /** Рядок процедури з варіантами: дотик відкриває вибір довжини / зони / техніки. */
+    function familyNodes(family) {
+      const chosen = selected.find((s) => s.family === family.key);
+      const taken = chosen ? null : blockedBy(family.members[0]); // напр. уже обрано іншу стрижку
+      const open = expanded.has(family.key) && !taken;
+      const min = Math.min(...family.members.map((s) => s.price));
+      const n = family.members.length;
+      const row = pickerRow(
+        family.title,
+        chosen
+          ? `${chosen.option} · ${chosen.undecided ? "від " : ""}${formatUAH(chosen.price)}`
+          : taken
+            ? blockedHint(family.members[0])
+            : `від ${formatUAH(min)} · ${n} ${variantsWord(n)}`,
+        {
+          "data-family": family.key,
+          "aria-expanded": String(open),
+          "aria-label": `${family.title}: ${chosen ? `обрано ${chosen.option}` : taken ? `недоступно, ${blockedHint(family.members[0]).toLowerCase()}` : `оберіть один із ${n} ${variantsWord(n)}`}`,
+        }
+      );
+      if (taken) disableRow(row);
+      row.append(pickerIcon(chosen ? "chosen" : taken ? "blocked" : open ? "open" : "add"));
+      if (!open) return [row];
+
+      const box = document.createElement("div");
+      box.className = "grid gap-2 border-b border-stone-200 pb-3 pt-1 sm:grid-cols-2 dark:border-stone-700";
+      box.setAttribute("role", "group");
+      box.setAttribute("aria-label", `Варіанти: ${family.title}`);
+      if (chosen) {
+        const tip = document.createElement("p");
+        tip.className = "text-xs text-muted sm:col-span-2 dark:text-stone-300";
+        tip.textContent = "Щоб обрати інший варіант, спершу зніміть обраний — натисніть на нього ще раз.";
+        box.append(tip);
+      }
+      [...family.members, family.consult].forEach((s) => {
+        const isChosen = chosen && chosen.id === s.id;
+        const locked = chosen && !isChosen;
+        const option = document.createElement("button");
+        option.type = "button";
+        option.dataset.id = s.id;
+        option.dataset.name = s.name;
+        option.setAttribute("aria-pressed", String(Boolean(isChosen)));
+        option.setAttribute("aria-label", `${family.title}, ${s.option}, ${formatUAH(s.price)}${isChosen ? ", у візиті — натисніть, щоб прибрати" : ""}`);
+        option.className =
+          "flex min-h-12 items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold " +
+          (isChosen
+            ? "border-sage bg-sage text-white dark:border-moss dark:bg-moss"
+            : locked
+              ? `${s.undecided ? "border-dashed" : ""} cursor-not-allowed border-stone-200 bg-stone-100 text-stone-400 dark:border-stone-700 dark:bg-night-2 dark:text-stone-500`
+              : `${s.undecided ? "border-dashed border-stone-400" : "border-stone-300"} bg-white hover:border-sage dark:border-stone-600 dark:bg-night-3 dark:hover:border-stone-300`);
+        if (locked) option.disabled = true;
+        const info = document.createElement("span");
+        info.className = "min-w-0";
+        const label = document.createElement("span");
+        label.className = "block text-sm font-semibold leading-snug";
+        label.textContent = s.undecided ? "Не знаю, яку обрати" : s.option;
+        const meta = document.createElement("span");
+        meta.className = `block text-xs ${isChosen ? "text-stone-200" : locked ? "text-stone-400 dark:text-stone-500" : "text-muted dark:text-stone-300"}`;
+        meta.textContent = s.undecided ? `Підкаже майстер на консультації · від ${formatUAH(s.price)}` : metaText(s);
+        info.append(label, meta);
+        const mark = document.createElement("span");
+        mark.setAttribute("aria-hidden", "true");
+        mark.className = `inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs ${isChosen ? "border-white bg-white text-sage" : "border-stone-400 dark:border-stone-500"}`;
+        mark.textContent = isChosen ? "✓" : "";
+        option.append(info, mark);
+        box.append(option);
+      });
+      return [row, box];
     }
 
     function renderPicker() {
@@ -237,39 +572,34 @@
       const nodes = [];
       groups.forEach((g, gi) => {
         if (activeGroup !== -1 && gi !== activeGroup) return;
-        const items = g.services.filter((s) => !query || normalize(s.name).includes(query));
-        if (!items.length) return;
+        const rows = [];
+        const seen = new Set();
+        g.services.forEach((s) => {
+          if (!s.family) {
+            if (query && !normalize(s.name).includes(query)) return;
+            const chosen = selected.some((x) => x.id === s.id);
+            const taken = chosen ? null : blockedBy(s);
+            const row = pickerRow(s.name, taken ? `${metaText(s)} · ${blockedHint(s)}` : metaText(s), {
+              "data-id": s.id,
+              "aria-pressed": String(chosen),
+              "aria-label": `${s.name}, ${formatUAH(s.price)}${chosen ? ", у візиті — натисніть, щоб прибрати" : taken ? `, недоступно: ${blockedHint(s).toLowerCase()}` : ""}`,
+            });
+            if (taken) disableRow(row);
+            row.append(pickerIcon(chosen ? "chosen" : taken ? "blocked" : "add"));
+            rows.push(row);
+            return;
+          }
+          if (seen.has(s.family)) return;
+          seen.add(s.family);
+          const family = families.get(s.family);
+          const hit = !query || normalize(family.title).includes(query) || family.members.some((m) => normalize(m.name).includes(query));
+          if (hit) rows.push(...familyNodes(family));
+        });
+        if (!rows.length) return;
         const heading = document.createElement("p");
         heading.className = "sticky top-0 z-10 bg-cream pb-1 pt-4 text-xs font-semibold uppercase tracking-[0.12em] text-muted dark:bg-night dark:text-stone-300";
         heading.textContent = g.name;
-        nodes.push(heading);
-        items.forEach((s) => {
-          const chosen = selected.some((x) => x.id === s.id);
-          const row = document.createElement("button");
-          row.type = "button";
-          row.dataset.id = s.id;
-          row.setAttribute("aria-pressed", String(chosen));
-          row.className =
-            "group/row flex w-full items-center justify-between gap-3 border-b border-stone-200 py-3 text-left transition hover:bg-linen/70 dark:border-stone-700 dark:hover:bg-night-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold";
-          const info = document.createElement("span");
-          info.className = "min-w-0";
-          const name = document.createElement("span");
-          name.className = "block text-[15px] leading-snug";
-          name.textContent = s.name;
-          const meta = document.createElement("span");
-          meta.className = "mt-0.5 block text-sm text-muted dark:text-stone-300";
-          meta.textContent = [formatUAH(s.price), s.minutes ? formatDuration(s.minutes) : "час уточнюється"].join(" · ");
-          info.append(name, meta);
-          const icon = document.createElement("span");
-          icon.setAttribute("aria-hidden", "true");
-          icon.className = chosen
-            ? "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-white dark:bg-moss"
-            : "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sage text-xl leading-none text-sage transition group-hover/row:bg-sage group-hover/row:text-white dark:border-stone-300 dark:text-stone-100 dark:group-hover/row:bg-moss";
-          icon.textContent = chosen ? "✓" : "+";
-          row.setAttribute("aria-label", `${s.name}, ${formatUAH(s.price)}${chosen ? ", у візиті — натисніть, щоб прибрати" : ""}`);
-          row.append(info, icon);
-          nodes.push(row);
-        });
+        nodes.push(heading, ...rows);
       });
       if (!nodes.length) {
         const empty = document.createElement("p");
@@ -280,7 +610,8 @@
       pickerList.replaceChildren(...nodes);
       const total = selected.reduce((sum, s) => sum + s.price, 0);
       picker.querySelector("[data-picker-count]").textContent = selected.length ? `Обрано: ${selected.length}` : "Нічого не обрано";
-      picker.querySelector("[data-picker-total]").textContent = selected.length ? formatUAH(total) : "";
+      const approx = selected.some((s) => s.undecided) ? "від " : "";
+      picker.querySelector("[data-picker-total]").textContent = selected.length ? approx + formatUAH(total) : "";
     }
 
     function closePicker() {
@@ -296,18 +627,30 @@
       el.open.addEventListener("click", () => {
         pickerSearch.value = "";
         pickerMessage("");
+        expanded.clear();
         renderChips();
         renderPicker();
         pickerList.scrollTop = 0;
         document.documentElement.classList.add("overflow-hidden");
         picker.showModal();
+        updateChipArrows();
         // на телефоні не відкриваємо клавіатуру одразу — спершу видно список
         if (matchMedia("(pointer: fine)").matches) pickerSearch.focus();
       });
+      const focusIn = (selector) => pickerList.querySelector(selector)?.focus({ preventScroll: true });
       pickerList.addEventListener("click", (event) => {
+        const familyRow = event.target.closest("button[data-family]");
+        if (familyRow) {
+          const key = familyRow.dataset.family;
+          if (!expanded.delete(key)) expanded.add(key);
+          renderPicker();
+          focusIn(`button[data-family="${CSS.escape(key)}"]`);
+          return;
+        }
         const row = event.target.closest("button[data-id]");
         if (!row) return;
         const id = row.dataset.id;
+        const family = byId.get(id)?.family;
         if (selected.some((s) => s.id === id)) {
           selected.splice(selected.findIndex((s) => s.id === id), 1);
           pickerMessage("");
@@ -315,8 +658,9 @@
         } else {
           pickerMessage(add(id));
         }
+        if (family) expanded.delete(family); // варіант обрано — згортаємо
         renderPicker();
-        pickerList.querySelector(`button[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+        focusIn(family ? `button[data-family="${CSS.escape(family)}"]` : `button[data-id="${CSS.escape(id)}"]`);
       });
       pickerSearch.addEventListener("input", () => {
         renderPicker();
@@ -393,7 +737,7 @@
           name.textContent = s.name;
           const price = document.createElement("span");
           price.className = "shrink-0 font-semibold";
-          price.textContent = formatUAH(s.price);
+          price.textContent = (s.undecided ? "від " : "") + formatUAH(s.price);
           li.append(name, price);
           return li;
         })
@@ -416,6 +760,7 @@
       if (el.recipient) el.recipient.value = "";
       if (el.date) el.date.value = "";
       if (el.time) el.time.value = "";
+      syncFields();
       bookingForm.reset();
       render();
     }
@@ -430,7 +775,7 @@
         }
         const button = bookingForm.querySelector('[type="submit"]');
         button.disabled = true;
-        button.textContent = "Надсилаємо…";
+        button.textContent = "Перевіряємо…";
         setTimeout(() => {
           button.disabled = false;
           button.textContent = "Підтвердити запис";
@@ -438,7 +783,7 @@
           const title = dialog.querySelector("[data-booking-done-title]");
           title.textContent = `Дякуємо, ${name}!`;
           dialog.querySelector("[data-booking-done-text]").textContent =
-            `Запис прийнято. Адміністраторка зателефонує на номер ${phoneField.input.value}, щоб підтвердити час.`;
+            "Це демонстрація для навчального проєкту: дані нікуди не надсилаються. Щоб записатися насправді, зателефонуйте в салон.";
           dialog.querySelector('[data-booking-step="form"]').classList.add("hidden");
           dialog.querySelector('[data-booking-step="done"]').classList.remove("hidden");
           title.focus();
@@ -467,7 +812,29 @@
     el.form.addEventListener("submit", (event) => event.preventDefault());
     if (el.gift) el.gift.addEventListener("change", render);
     if (el.recipient) el.recipient.addEventListener("input", render);
+    // Телефон: системний список часу (на Android — темний на весь екран) замінено кнопками.
+    // Значення зберігається в тому самому <select>, тому решта логіки не змінюється.
+    const timeGrid = document.querySelector('[data-calc="time-grid"]');
+    if (timeGrid && el.time) {
+      [...el.time.options].forEach((option) => {
+        const label = document.createElement("label");
+        const input = Object.assign(document.createElement("input"), { type: "radio", name: "time-choice", value: option.value, checked: option.selected });
+        input.addEventListener("change", () => { el.time.value = input.value; });
+        const text = document.createElement("span");
+        text.textContent = option.textContent;
+        label.append(input, text);
+        timeGrid.append(label);
+      });
+    }
+    function syncFields() {
+      if (el.date) el.date.classList.toggle("is-empty", !el.date.value);
+      if (timeGrid && el.time) timeGrid.querySelectorAll("input").forEach((i) => { i.checked = i.value === el.time.value; });
+    }
+    syncFields();
+    if (el.time) el.time.addEventListener("change", syncFields);
     if (el.date) {
+      el.date.addEventListener("input", syncFields);
+      el.date.addEventListener("change", syncFields);
       el.date.min = todayISO();
       el.date.addEventListener("input", render);
       el.date.addEventListener("change", render);
@@ -477,7 +844,24 @@
     render();
   }
 
-  const start = () => document.querySelectorAll("[data-visit-calculator]").forEach(initCalculator);
+  // Запуск відкладено: калькулятор внизу сторінки й не має гальмувати перший екран.
+  let started = false;
+  const run = () => {
+    if (started) return;
+    started = true;
+    document.querySelectorAll("[data-visit-calculator]").forEach(initCalculator);
+  };
+  const start = () => {
+    const root = document.querySelector("[data-visit-calculator]");
+    if (!root || !("IntersectionObserver" in window)) return run();
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      observer.disconnect();
+      run();
+    }, { rootMargin: "800px 0px" });
+    observer.observe(root);
+    ["pointerdown", "keydown"].forEach((type) => window.addEventListener(type, run, { once: true, capture: true }));
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();

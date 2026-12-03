@@ -36,6 +36,17 @@ test("кожна позиція прайсу має назву й додатну
         assert.ok(item.minutes === null || (Number.isInteger(item.minutes) && item.minutes > 0), `тривалість ${item.name}`);
       }
 });
+test("прайс: 178 позицій, у групі немає повторів, відомі одруки виправлено", () => {
+  let total = 0;
+  for (const s of data.services)
+    for (const g of s.groups) {
+      total += g.items.length;
+      const keys = g.items.map((i) => `${i.name}|${i.price}|${i.minutes}`);
+      assert.equal(new Set(keys).size, keys.length, `повтор у «${g.name}»`);
+      for (const i of g.items) assert.doesNotMatch(i.name, /відроссло|нгітів|довжжина|PRX -T33|Rame Rame/, i.name);
+    }
+  assert.equal(total, 178);
+});
 test("категорії послуг збігаються з кнопками фільтра", () => {
   const filters = [...read("services.html").matchAll(/data-filter="(\w+)"/g)].map((m) => m[1]).filter((f) => f !== "all");
   for (const s of data.services) assert.ok(filters.includes(s.category), `немає фільтра для ${s.category}`);
