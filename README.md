@@ -36,7 +36,7 @@ HTML5, Tailwind CSS 3 (зібраний і мініфікований у `css/si
 | Ресурс | Де використано | Ліцензія / умови |
 |---|---|---|
 | Swiper 11.1.14 (jsDelivr) | слайдер відгуків | MIT |
-| Fancybox 5.0.36, @fancyapps/ui (jsDelivr) | галерея на «Про студію» | GPLv3 для некомерційних/відкритих проєктів; для комерційного сайту потрібна платна ліцензія |
+| Fancybox 5.0.36, @fancyapps/ui (jsDelivr) | галерея на «Про студію» | власна ліцензія Fancyapps UI (fancyapps.com/pricing); перед комерційним використанням треба перевірити умови |
 | Typed.js 2.1.0 (jsDelivr) | ефект друку в hero | MIT |
 | Cormorant Garamond, Inter (локальні woff2) | шрифти | SIL Open Font License 1.1 |
 | Google Maps embed, YouTube embed | карта, відео | умови використання Google / YouTube |
