@@ -253,7 +253,7 @@
     // Коротка пауза «надсилання» та блокування кнопки від повторного натискання
     isSubmitting = true;
     submitBtn.disabled = true;
-    submitBtn.textContent = "Надсилаємо…";
+    submitBtn.textContent = "Перевіряємо…";
     formStatus.textContent = "";
     const name = fields.name.input.value.trim();
 
@@ -291,7 +291,7 @@
     modalName.textContent = name; // textContent: HTML у полі імені не виконається
     modalTitleText.textContent = sent ? "Дякуємо, " : "Не вдалося надіслати, ";
     modalText.textContent = sent
-      ? "Ваше звернення прийнято. Адміністраторка зв'яжеться з вами протягом робочого дня."
+      ? "Форму заповнено правильно. Це навчальний сайт: повідомлення нікуди не надіслано. Для реального запитання зателефонуйте або напишіть в Instagram."
       : "Схоже, зв'язок перервався. Ваш текст лишився у формі — спробуйте ще раз або напишіть нам в Instagram чи зателефонуйте.";
     modalFallback.classList.toggle("hidden", sent);
     modalFallback.classList.toggle("grid", !sent);
