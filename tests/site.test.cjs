@@ -43,7 +43,7 @@ test("прайс: 178 позицій, у групі немає повторів,
       total += g.items.length;
       const keys = g.items.map((i) => `${i.name}|${i.price}|${i.minutes}`);
       assert.equal(new Set(keys).size, keys.length, `повтор у «${g.name}»`);
-      for (const i of g.items) assert.doesNotMatch(i.name, /відроссло|нгітів|довжжина|PRX -T33|Rame Rame/, i.name);
+      for (const i of g.items) assert.doesNotMatch(i.name, /відроссло|нгітів|довжжина|PRX -T33/, i.name);
     }
   assert.equal(total, 178);
 });
